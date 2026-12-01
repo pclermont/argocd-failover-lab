@@ -67,3 +67,44 @@ api_post() {
   printf '%s' "$out"
   return 1
 }
+
+# save_secret KEY VALUE — append/replace KEY="VALUE" in $STATE/secrets.env (0600).
+save_secret() {
+  local key="$1" val="$2" f="$STATE/secrets.env"
+  touch "$f" && chmod 600 "$f"
+  if grep -q "^${key}=" "$f" 2>/dev/null; then
+    local tmp; tmp=$(mktemp)
+    sed "s|^${key}=.*|${key}=\"${val}\"|" "$f" > "$tmp" && mv "$tmp" "$f"
+  else
+    printf '%s="%s"\n' "$key" "$val" >> "$f"
+  fi
+}
+
+get_secret() { # KEY -> value or empty
+  grep -m1 "^$1=" "$STATE/secrets.env" 2>/dev/null | cut -d'"' -f2- | sed 's/"$//'
+}
+
+# hash_pw PLAINTEXT -> bcrypt $2b$ hash via python3 (stdlib-free bcrypt impl).
+hash_pw() {
+  python3 - "$1" <<'PY'
+import crypt, sys
+print(crypt.crypt(sys.argv[1], crypt.mksalt(crypt.METHOD_BLOWFISH)))
+PY
+}
+
+# ensure_account_password ACCOUNT SITE — deterministic lab password; bcrypt
+# hash + login enabled written straight to argocd-secret (idempotent across
+# helm upgrades, since values set accounts.<a>.enabled=false to avoid
+# double-managed clear passwords).
+ensure_account_password() {
+  local account="$1" site="$2" secret="argocd.secret.accounts.${account}"
+  local plain hash
+  plain=$(pw "${account}-${site}")
+  hash=$(hash_pw "$plain")
+  kubectl --context "kind-$site" -n argocd patch secret argocd-secret --type merge \
+    -p "{\"data\":{\"${secret}\":\"$(printf '%s' "$hash" | base64 -w0)\"}}" >/dev/null
+  kubectl --context "kind-$site" -n argocd patch cm argocd-cm --type merge \
+    -p "{\"data\":{\"accounts.${account}.enabled\":\"true\"}}" >/dev/null
+  save_secret "argocd-password-${account}-${site}" "$plain"
+  log "Password set for $account@$site"
+}
