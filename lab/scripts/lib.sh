@@ -84,12 +84,9 @@ get_secret() { # KEY -> value or empty
   grep -m1 "^$1=" "$STATE/secrets.env" 2>/dev/null | cut -d'"' -f2- | sed 's/"$//'
 }
 
-# hash_pw PLAINTEXT -> bcrypt $2b$ hash via python3 (stdlib-free bcrypt impl).
+# hash_pw PLAINTEXT -> bcrypt hash (Argo CD accepts $2b$ via golang bcrypt).
 hash_pw() {
-  python3 - "$1" <<'PY'
-import crypt, sys
-print(crypt.crypt(sys.argv[1], crypt.mksalt(crypt.METHOD_BLOWFISH)))
-PY
+  python3 -c 'import bcrypt,sys; print(bcrypt.hashpw(sys.argv[1].encode(), bcrypt.gensalt(rounds=10)).decode())' "$1"
 }
 
 # ensure_account_password ACCOUNT SITE — deterministic lab password; bcrypt
