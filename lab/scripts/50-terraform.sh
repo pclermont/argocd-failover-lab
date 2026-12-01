@@ -14,13 +14,34 @@ VAULT_ADDR_LAB="http://127.0.0.1:8200"
 source "$STATE/argocd-tokens.env"
 [ -d "$STATE/tf-creds" ] || die "run bootstrap first: $STATE/tf-creds missing"
 
-# port-forward the site1 API for the duration of this script
-kubectl --context kind-site1 -n argocd port-forward svc/argocd-server 18080:443 >/dev/null 2>&1 &
-PF=$!; trap 'kill $PF 2>/dev/null || true' EXIT
-sleep 2
+# The argocd provider talks to the Argo CD API over a supervised
+# port-forward: a bare kubectl port-forward lingers as a zombie listener when
+# the backing pods roll (observed mid-apply: terraform then waits forever on
+# a dead socket). The supervisor keeps a live forward bound to 18080.
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
+ensure_forward() {
+  while true; do
+    if ! pgrep -f "port-forward service/argocd-server.*18080" >/dev/null 2>&1; then
+      kubectl --context kind-site1 -n argocd port-forward \
+        service/argocd-server 18080:80 >/dev/null 2>&1 &
+      sleep 3
+    fi
+    sleep 2
+  done
+}
+ensure_forward &
+FORWARD_PID=$!
+cleanup() { kill "$FORWARD_PID" 2>/dev/null || true
+            pkill -f "port-forward service/argocd-server.*18080" 2>/dev/null || true; }
+trap cleanup EXIT INT TERM
+for _ in $(seq 1 15); do
+  ss -ltn 2>/dev/null | grep -q 18080 && break; sleep 1
+done
+ss -ltn 2>/dev/null | grep -q 18080 || die "port-forward 18080 not up"
 
-export TF_VAR_argocd_server=127.0.0.1:18080
-export TF_VAR_argocd_token="$ARGOCD_ARGOCD_CONFIG_SITE1_TOKEN"
+export TF_VAR_kubeconfig_path="$STATE/kubeconfig"
+export TF_VAR_argocd_server="127.0.0.1:18080"
+export TF_VAR_argocd_token="${ARGOCD_CONFIG_TOKEN_SITE1:?re-run 31-bootstrap site1}"
 export TF_VAR_vault_address="$VAULT_ADDR_LAB"
 export TF_VAR_vault_token="lab-root-token"   # lab dev-mode Vault, state file
 export TF_VAR_cluster_credentials_dir="$STATE/tf-creds"
@@ -45,17 +66,30 @@ label_cluster_secrets() { # module-equivalent: shard + lab/* labels on target-*
   done
 }
 
-AWS_REGION=us-east-1 \
+printf '[default]\naws_access_key_id = minioadmin\naws_secret_access_key = %s\n' \
+  "$(cat "$STATE/minio-password")" > "$STATE/empty-aws-creds"
+# MinIO creates buckets in its configured default region (eu-central-1);
+# the backend region must match or S3 returns 301.
+AWS_REGION=eu-central-1 \
 AWS_ACCESS_KEY_ID=minioadmin \
-AWS_SECRET_ACCESS_KEY="$(pw minio)" \
+AWS_SECRET_ACCESS_KEY="$(cat "$STATE/minio-password")" \
 AWS_S3_ENDPOINT=http://127.0.0.1:19000 \
-AWS_USE_SSL=false \
+AWS_ENDPOINT_URL=http://127.0.0.1:19000 \
+AWS_EC2_METADATA_DISABLED=true \
+AWS_S3_USE_PATH_STYLE=true \
 S3_SKIP_FORCE_DESTROY=true \
 S3_USE_LOCKFILE=false \
   terraform -chdir="$TF_DIR" init -reconfigure -no-color \
     -backend-config="bucket=terraform-state" \
     -backend-config="key=site1/argocd/terraform.tfstate" \
-    -backend-config="region=us-east-1" 2>&1 | grep -aiE "successfully|error" | head -5
+    -backend-config="region=eu-central-1" \
+    -backend-config="skip_credentials_validation=true" \
+    -backend-config="skip_metadata_api_check=true" \
+    -backend-config="skip_region_validation=true" \
+    -backend-config="skip_requesting_account_id=true" \
+    -backend-config="endpoint=http://127.0.0.1:19000" \
+    -backend-config="use_path_style=true" \
+    -backend-config="shared_credentials_file=$STATE/empty-aws-creds" 2>&1 | grep -aiE "successfully|error" | head -5
 
 case "${1:-plan}" in
   plan)

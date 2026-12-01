@@ -39,15 +39,12 @@ api_get() {
 # Bootstrap account passwords. Values keep accounts.<a>.enabled unset and no
 # clear passwords, so we write bcrypt hashes straight to argocd-secret and
 # enable the accounts in argocd-cm here (post-install; helm upgrade will wipe
-# these — 31 must re-run after every 30-install).
-# The chart created the admin hash at install even with admin.enabled=false (values toggle); verify it exists.
-if ! kubectl --context "$CTX" -n argocd get secret argocd-secret -o jsonpath='{.data.admin\.password}' | grep -q .; then
-  die "missing admin.password hash in argocd-secret (chart createAdminSecret must be true at install)"
-fi
+# these — 31 must re-run after every 30-install). admin is disabled in values
+# entirely; robot accounts are the only logins.
 
 ensure_account_password argocd-config "$SITE"
-ensure_account_password enroller "$SITE"
-ensure_account_password forge "$SITE"
+ensure_account_password argocd-enroller "$SITE"
+ensure_account_password argocd-forge "$SITE"
 
 # RBAC (policy.default role:readonly, org-admin mapping, account groups) is owned
 # by lab-values.yaml configs.rbac — do not kubectl-patch it here, or helm upgrades
@@ -60,7 +57,11 @@ ensure_account_password forge "$SITE"
 # Notifications (minimal stub: account notifications; we skip external providers)
 kubectl --context "$CTX" -n argocd patch cm argocd-notifications-cm --type merge -p '{"data":{"service.email.lab":"disabled"}}' 2>/dev/null || true
 
-# API tokens via the CLI (raw REST token endpoints are not exposed by the v3 gateway).
+# API tokens: ArgoCD 3.5 exposes no working REST path for account tokens
+# (POST /api/v1/accounts/{name}/token returns 404), so mint via the CLI over
+# grpc-web using a JWT obtained from /api/v1/session.
+# Note: rapid failed logins trip Argo CD's login rate limiter — retry loops need
+# backoff, not fast polling.
 export ARGOCD_SERVER="127.0.0.1:${PF_PORT}" ARGOCD_INSECURE=true ARGOCD_GRPC_WEB=true
 JWT_CACHE=""
 mint_token() {
@@ -76,20 +77,35 @@ mint_token() {
     done
     [[ -n "$JWT_CACHE" && "$JWT_CACHE" != "null" ]] || die "login as argocd-config@$SITE failed"
   fi
-  token=$(ARGOCD_AUTH_TOKEN="$JWT_CACHE" argocd account generate-token \
-    --account "$account" --id "lab-$SITE" 2>&1 | tr -d '\r\n')
+  local resp
+  # Idempotency: drop any token entry with our id from the account's token list
+  # in argocd-secret before minting (entries are stored as a JSON array).
+  local cur toks
+  cur=$(kubectl --context "$CTX" -n argocd get secret argocd-secret \
+    -o jsonpath="{.data.accounts\.${account}\.tokens}" | base64 -d 2>/dev/null || true)
+  if [[ -n "$cur" ]]; then
+    toks=$(printf '%s' "$cur" | jq -c '[.[] | select(.id != "lab-'$SITE'")]' 2>/dev/null || true)
+    [[ -n "$toks" ]] && kubectl --context "$CTX" -n argocd patch secret argocd-secret \
+      --type merge -p "{\"data\":{\"accounts.${account}.tokens\":\"$(printf '%s' "$toks" | base64 -w0)\"}}" >/dev/null && sleep 2
+  fi
+  resp=$(ARGOCD_AUTH_TOKEN="$JWT_CACHE" argocd --server "127.0.0.1:${PF_PORT}" \
+    --insecure --grpc-web account generate-token --account "$account" \
+    --id "lab-${SITE}" </dev/null 2>&1 | tr -d '\r\n')
+  token=$(printf '%s' "$resp" | grep -o 'eyJ[A-Za-z0-9._=-]*' | head -1)
   if [[ ! "$token" == eyJ* ]]; then
-    log_debug "mint_token($account) output: ${token:0:500}"
-    die "token mint failed for $account@$SITE: ${token:0:200}"
+    log_debug "mint_token($account) response: ${resp:0:500}"
+    die "token mint failed for $account@$SITE: ${resp:0:200}"
   fi
   printf '%s' "$token"
 }
 # 50-terraform.sh sources state/argocd-tokens.env for ARGOCD_*_TOKEN vars.
+# Merge semantics: replace only this site's entries, keep the other site's.
 TOKENS_ENV="$STATE/argocd-tokens.env"
-: > "$TOKENS_ENV"; chmod 600 "$TOKENS_ENV"
-for ACCOUNT in argocd-config enroller forge; do
+touch "$TOKENS_ENV"; chmod 600 "$TOKENS_ENV"
+_tmp=$(mktemp); grep -vE "ARGOCD_(CONFIG|ENROLLER|FORGE)_TOKEN_${SITE^^}=" "$TOKENS_ENV" > "$_tmp" || true; mv "$_tmp" "$TOKENS_ENV"
+for ACCOUNT in argocd-config argocd-enroller argocd-forge; do
   TOKEN=$(mint_token "$ACCOUNT")
-  VAR="ARGOCD_${ACCOUNT^^}_${SITE^^}_TOKEN"
+  VAR="ARGOCD_$(printf '%s' "${ACCOUNT#argocd-}" | tr 'a-z' 'A-Z')_TOKEN_${SITE^^}"
   printf '%s="%s"\n' "$VAR" "$TOKEN" >> "$TOKENS_ENV"
   log "Token minted: $ACCOUNT@$SITE -> $VAR"
 done
