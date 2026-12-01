@@ -1,0 +1,16 @@
+name: vault
+services:
+  vault:
+    image: hashicorp/vault:1.20
+    container_name: vault
+    restart: unless-stopped
+    command: ["server", "-dev", "-dev-root-token-id=lab-root-token", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: lab-root-token
+      VAULT_DISABLE_MLOCK: "true"
+    ports:
+      - "8200:8200"
+    networks: [argolab-internal, kind]
+networks:
+  argolab-internal: {external: true}
+  kind: {external: true}

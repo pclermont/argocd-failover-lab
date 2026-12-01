@@ -1,0 +1,66 @@
+# Lab values reconstructing the pre-wipe deployment assumptions:
+# chart argo-cd 10.11.7, image v3.5.7, org-admin mapping, policy.default role:readonly,
+# jitter/polling 120s, reposerver parallelism limit 10, controller replicas 4,
+# applicationsets enabled, openshift disabled. DOMAIN is substituted per site.
+global:
+  domain: ${DOMAIN}
+  logging:
+    format: text
+
+controller:
+  replicas: 4
+
+repoServer:
+  replicas: 1
+
+applicationSet:
+  enabled: true
+
+notifications:
+  enabled: false
+
+configs:
+  cm:
+    url: https://${DOMAIN}
+    admin.enabled: "false"
+    exec.enabled: "true"
+    timeout.reconciliation: "120s"
+    accounts.argocd-config: login
+    accounts.enroller: login
+    accounts.forge: login
+    accounts.readonly: login
+    accounts.argocd-config.capabilities: apiKey
+    accounts.enroller.capabilities: apiKey
+    accounts.forge.capabilities: apiKey
+    accounts.readonly.capabilities: apiKey
+    statusbadge.enabled: "false"
+  rbac:
+    policy.default: role:readonly
+    scopes: '[groups]'
+    "policy.csv": |
+      p, role:org-admin, applications, *, */*, allow
+      p, role:org-admin, appprojects, *, *, allow
+      p, role:org-admin, clusters, get, *, allow
+      p, role:org-admin, repositories, *, *, allow
+      p, role:org-admin, applicationsets, *, *, allow
+      p, role:readonly, applications, get, */*, allow
+      p, role:readonly, appprojects, get, *, allow
+      p, role:readonly, logs, get, *, allow
+      g, INTACTLAB_PLATFORM-ARGOCD_NON-PROD_ADMIN, role:org-admin
+      g, argocd-config, role:org-admin
+      g, enroller, role:org-admin
+      g, forge, role:org-admin
+      g, readonly, role:readonly
+  params:
+    timeout.reconciliation: 120s
+    controller.status.processors: "20"
+    controller.operation.processors: "50"
+    reposerver.parallelism.limit: "10"
+    applicationset.controller.parallelism.limit: "10"
+    applicationset.webhook.parallelism.limit: "10"
+    server.webhook.parallelism.limit: "10"
+
+server:
+  replicas: 2
+  insecure: false
+  grpcWeb: true

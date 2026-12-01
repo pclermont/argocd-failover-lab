@@ -1,0 +1,107 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-projects
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea.lab.dev:3000/platform/argocd-config-site1.git
+    targetRevision: master
+    path: projects
+  destination:
+    name: in-cluster
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tooling-podinfo-dev
+  namespace: argocd
+  labels:
+    team: platform-team
+    environment: dev
+    managed-by: argocd-config-repo
+  annotations:
+    info:description: Lab demo workload (dev)
+    owner.team: platform-team
+    owner.contact: platform-team@lab.dev
+spec:
+  project: tooling-dev
+  source:
+    repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+    targetRevision: master
+    path: charts/podinfo
+    helm:
+      valuesObject:
+        replicaCount: 2
+  destination:
+    name: target-s1
+    namespace: demo
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tooling-podinfo-prod
+  namespace: argocd
+  labels:
+    team: platform-team
+    environment: prod
+    managed-by: argocd-config-repo
+  annotations:
+    info:description: Lab demo workload (prod)
+    owner.team: platform-team
+    owner.contact: platform-team@lab.dev
+spec:
+  project: tooling-prod
+  source:
+    repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+    targetRevision: master
+    path: charts/podinfo
+    helm:
+      valuesObject:
+        replicaCount: 2
+  destination:
+    name: target-s3
+    namespace: demo
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tooling-host-nginx
+  namespace: argocd
+  labels:
+    team: platform-team
+    environment: dev
+    workload-kind: host
+spec:
+  project: tooling-dev
+  source:
+    repoURL: http://gitea.lab.dev:3000/platform/demo-host-workloads.git
+    targetRevision: master
+    path: nginx
+  destination:
+    name: target-s1
+    namespace: nginx
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true

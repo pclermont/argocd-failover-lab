@@ -1,0 +1,4 @@
+apiVersion: v2
+name: podinfo
+version: 0.1.0
+appVersion: "6.7.1"

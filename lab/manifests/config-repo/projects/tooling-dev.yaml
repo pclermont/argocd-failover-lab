@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tooling-dev
+  namespace: argocd
+spec:
+  description: Lab dev tooling project (mirrors a real non-prod project)
+  destinations:
+    - name: target-s1
+      namespace: demo
+    - server: https://kubernetes.default.svc
+      namespace: demo
+  sourceRepos:
+    - http://gitea.lab.dev:3000/*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

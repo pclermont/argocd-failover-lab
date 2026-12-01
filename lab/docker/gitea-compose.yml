@@ -1,0 +1,24 @@
+name: gitea
+services:
+  gitea:
+    image: gitea/gitea:1.24.7
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      USER_UID: 1000
+      USER_GID: 1000
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__server__ROOT_URL: http://gitea.lab.dev:3000/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__webhook__ALLOWED_HOST_LIST: "*"
+    ports:
+      - "3000:3000"
+    volumes:
+      - gitea-data:/data
+    networks: [argolab-internal, kind]
+networks:
+  argolab-internal: {external: true}
+  kind: {external: true}
+volumes:
+  gitea-data: {external: true}
