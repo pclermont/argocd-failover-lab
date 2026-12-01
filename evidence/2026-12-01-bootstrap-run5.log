@@ -1,0 +1,21 @@
+make: Entering directory '/home/pclermont/argocd-failover-lab/lab'
+bash /home/pclermont/argocd-failover-lab/lab/scripts/40-bootstrap.sh
+[lab] 16:56:44 bootstrapping site1...
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+/home/pclermont/argocd-failover-lab/lab/scripts/lib.sh: line 57: log_debug: command not found
+[lab] ERROR: token mint failed for argocd-config@site1: Not Found
+make: *** [Makefile:30: bootstrap] Error 1
+make: Leaving directory '/home/pclermont/argocd-failover-lab/lab'

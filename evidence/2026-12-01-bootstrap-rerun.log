@@ -1,0 +1,4 @@
+bash /home/pclermont/argocd-failover-lab/lab/scripts/40-bootstrap.sh
+[lab] 16:19:52 bootstrapping site1...
+[lab] ERROR: argocd-config login failed on site1
+make: *** [Makefile:30: bootstrap] Error 1

@@ -1,0 +1,6 @@
+make: Entering directory '/home/pclermont/argocd-failover-lab/lab'
+bash /home/pclermont/argocd-failover-lab/lab/scripts/40-bootstrap.sh
+[lab] 16:40:32 bootstrapping site1...
+jq: parse error: Invalid numeric literal at line 1, column 4
+make: *** [Makefile:30: bootstrap] Error 5
+make: Leaving directory '/home/pclermont/argocd-failover-lab/lab'

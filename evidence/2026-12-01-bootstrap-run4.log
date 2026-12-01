@@ -1,0 +1,6 @@
+make: Entering directory '/home/pclermont/argocd-failover-lab/lab'
+bash /home/pclermont/argocd-failover-lab/lab/scripts/40-bootstrap.sh
+[lab] 16:50:20 bootstrapping site1...
+[lab] ERROR: argocd-config login failed on site1: 
+make: *** [Makefile:30: bootstrap] Error 1
+make: Leaving directory '/home/pclermont/argocd-failover-lab/lab'

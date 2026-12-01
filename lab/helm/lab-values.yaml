@@ -25,14 +25,10 @@ configs:
     admin.enabled: "false"
     exec.enabled: "true"
     timeout.reconciliation: "120s"
-    accounts.argocd-config: login
-    accounts.enroller: login
-    accounts.forge: login
-    accounts.readonly: login
-    accounts.argocd-config.capabilities: apiKey
-    accounts.enroller.capabilities: apiKey
-    accounts.forge.capabilities: apiKey
-    accounts.readonly.capabilities: apiKey
+    accounts.argocd-config: login,apiKey
+    accounts.enroller: login,apiKey
+    accounts.forge: login,apiKey
+    accounts.readonly: login,apiKey
     statusbadge.enabled: "false"
   rbac:
     policy.default: role:readonly

@@ -10,11 +10,16 @@ install_site() {
   log "Installing Argo CD on $site ($domain)"
   sed "s|\${DOMAIN}|$domain|g" "$LAB/helm/lab-values.yaml" > "$STATE/lab-values-$site.yaml"
 
+  # FIX (2026-12-01): lab-ca apply ran BEFORE helm created the namespace,
+  # so the pipeline failed under pipefail. Create the ns first.
+  kubectl --context "$ctx" create namespace argocd --dry-run=client -o yaml \
+    | kubectl --context "$ctx" apply -f - >/dev/null
+
   # CA trust for the cluster (Gitea/MinIO/Vault certs) — recorded deviation:
   # the lab uses a private CA, real deployments use corporate trust.
   kubectl --context "$ctx" create secret tls lab-ca \
     --cert="$STATE/certs/ca.crt" --key="$STATE/certs/ca.key" \
-    -n argocd --dry-run=client -o yaml | kubectl --context "$ctx" apply -f - 2>/dev/null
+    -n argocd --dry-run=client -o yaml | kubectl --context "$ctx" apply -f - >/dev/null
 
   helm --kube-context "$ctx" upgrade --install argocd argo/argo-cd \
     --version 10.11.7 -n argocd --create-namespace \

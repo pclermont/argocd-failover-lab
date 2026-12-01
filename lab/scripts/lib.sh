@@ -26,3 +26,44 @@ wait_tcp() { # <host> <port> <name> [timeout_s]
   done
   log "$name reachable at $host:$port"
 }
+
+# log_debug MSG -- per-attempt diagnostics, only with LAB_DEBUG=1
+log_debug() {
+  if [ "${LAB_DEBUG:-0}" = 1 ]; then
+    echo "[lab debug] $(date -u +%H:%M:%S) $*" >> "${LOG_FILE:-/dev/null}" || true
+  fi
+}
+
+# api_post URL JSON_BODY [BEARER_TOKEN] -> body on stdout, 0 on HTTP 2xx.
+# Retries while a port-forward to argocd-server transiently answers non-JSON
+# ("Not Found", "rpc error...") during endpoint propagation, or with 5xx.
+# 401/403 tolerate up to 3 consecutive occurrences (a rollout can briefly
+# route to a not-ready pod returning an empty 401), then stop immediately:
+# never hammer a rejected login (per-pod lockout).
+api_post() {
+  local url="$1" body="$2" token="${3:-}" attempt out http auth_streak=0
+  for attempt in $(seq 1 15); do
+    if [ -n "$token" ]; then
+      out=$(curl -sk -m 10 -w '\n%{http_code}' -X POST "$url" \
+        -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+        -d "$body" 2>/dev/null) || out=""
+    else
+      out=$(curl -sk -m 10 -w '\n%{http_code}' -X POST "$url" \
+        -H 'Content-Type: application/json' \
+        -d "$body" 2>/dev/null) || out=""
+    fi
+    http="${out##*$'\n'}"
+    out="${out%$'\n'*}"
+    case "$http" in
+      2??) printf '%s' "$out"; return 0 ;;
+      401|403)
+        auth_streak=$((auth_streak + 1))
+        if [ "$auth_streak" -ge 3 ]; then printf '%s' "$out"; return 1; fi ;;
+      *) auth_streak=0 ;;
+    esac
+    log_debug "api_post attempt $attempt $url http=${http:-conn-fail}"
+    sleep 2
+  done
+  printf '%s' "$out"
+  return 1
+}
