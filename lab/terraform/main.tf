@@ -24,17 +24,15 @@ terraform {
   backend "s3" {}
 }
 
-provider "argocd" {
-  server_addr = var.argocd_server
-  auth_token  = var.argocd_token
-  plain_text  = true
-}
+# argocd provider v7.2.17 has an EMPTY config schema — connection settings are
+# sourced from env vars: ARGOCD_SERVER / ARGOCD_AUTH_TOKEN / ARGOCD_INSECURE /
+# ARGOCD_GRPC_WEB, exported by scripts/50-terraform.sh (port-forward to site1).
+provider "argocd" {}
 
 provider "vault" {
   address               = var.vault_address
   token                 = var.vault_token
   skip_child_token      = true
-  tls_skip_verify       = true
   max_retries           = 2
 }
 
@@ -46,51 +44,58 @@ provider "vault" {
 # (real service-account tokens + CA data read from the kind clusters), so the
 # chain Vault -> Terraform -> ArgoCD cluster secret is the real one.
 # ---------------------------------------------------------------------------
-resource "vault_generic_secret" "cluster" {
+resource "vault_kv_secret_v2" "cluster" {
   for_each = var.clusters
 
-  # KV v2 requires the data/ prefix in the API path.
-  path = "${var.vault_kv_mount}/data/${var.vault_config_prefix}/${each.key}"
+  # vault_kv_secret_v2 is KV-v2-aware; vault_generic_secret in provider 5.x
+  # double-prefixes data/ on writes (lands at mount/data/data/...).
+  mount = var.vault_kv_mount
+  name  = "${var.vault_config_prefix}/${each.key}"
 
   # The KV payload is the credential material; keep it out of state output.
   # (Terraform state itself is stored in the MinIO backend, same as prod.)
   # PEM/token are stored as plain strings here; consumers base64-encode where
   # required (ca_data takes the PEM string, the provider encodes it).
-  write_data = {
+  data_json = jsonencode({
     name        = each.value.name
     server      = each.value.server
     shard       = coalesce(each.value.shard, "")
     labels      = jsonencode(each.value.labels)
-    bearerToken = file("${var.cluster_credentials_dir}/${each.value.name}.token")
+    bearerToken = trimspace(file("${var.cluster_credentials_dir}/${each.value.name}--kube-system.jwt"))
     caCert      = file("${var.cluster_credentials_dir}/${each.value.name}.crt")
-  }
+  })
 }
 
 # Cluster secrets are created from the Vault payload. The public provider has no
 # label support, so scripts/50-terraform.sh labels the secrets after apply
 # (documented lab adaptation of the private module's behavior).
+# Lab adaptation for argocd provider v7: argocd_cluster has a flat schema
+# (name/server/shard at top level, config.tls_client_config) instead of the
+# Kubernetes-metadata shape the private prod module used. Secret labels are
+# applied after apply by scripts/50-terraform.sh.
 resource "argocd_cluster" "cluster" {
   for_each = var.clusters
 
-  metadata {
-    name      = "cluster-${each.value.name}"
-    namespace = var.argocd_namespace
-  }
-
+  name   = "cluster-${each.value.name}"
   server = each.value.server
   shard  = each.value.shard
 
   config {
-    bearer_token = vault_generic_secret.cluster[each.key].data["bearerToken"]
+    bearer_token = jsondecode(vault_kv_secret_v2.cluster[each.key].data_json)["bearerToken"]
 
-    tls_server_config {
-      ca_data     = vault_generic_secret.cluster[each.key].data["caCert"]
+    tls_client_config {
+      ca_data     = jsondecode(vault_kv_secret_v2.cluster[each.key].data_json)["caCert"]
       server_name = "${each.value.name}-control-plane"
     }
   }
 
   # Keep ArgoCD pointed at the lab namespace scope.
   namespaces = ["demo", "tf-demo"]
+
+  lifecycle {
+    # ArgoCD stamps labels (shard, lab/*) back onto the cluster secret.
+    ignore_changes = [metadata]
+  }
 }
 
 resource "argocd_project" "tf_managed" {
@@ -105,7 +110,7 @@ resource "argocd_project" "tf_managed" {
       "http://gitea.lab.dev:3000/platform/demo-charts.git",
     ]
     destination {
-      name      = "target-s1"
+      name      = "cluster-target-s1"
       namespace = "tf-demo"
     }
     # destinations for the cluster-label ApplicationSet below
@@ -125,9 +130,12 @@ resource "argocd_project" "tf_managed" {
       ]
     }
     sync_window {
-      kind     = "allow"
-      schedule = "0 7 * * *"
-      duration = "12h"
+      kind      = "allow"
+      schedule  = "0 7 * * *"
+      duration  = "12h"
+      # the Argo API rejects a window with no scope ("requires one of
+      # application, cluster or namespace"); provider field is `applications`
+      applications = ["*"]
     }
   }
 }
@@ -172,14 +180,14 @@ resource "argocd_application_set" "lab_demo" {
         }
 
         project = argocd_project.tf_managed.metadata[0].name
-      }
-    }
 
-    sync_policy {
-      automated {
-        prune       = true
-        self_heal   = false
-        allow_empty = false
+        sync_policy {
+          automated {
+            prune       = true
+            self_heal   = false
+            allow_empty = false
+          }
+        }
       }
     }
   }
@@ -202,14 +210,14 @@ resource "argocd_application" "tf_managed_app" {
     source {
       repo_url        = "http://gitea.lab.dev:3000/platform/demo-charts.git"
       target_revision = "master"
-      path            = "charts/podinfo"
+      path            = "podinfo"
       helm {
         values = yamlencode({ replicaCount = 1 })
       }
     }
 
     destination {
-      name      = "target-s1"
+      name      = "cluster-target-s1"
       namespace = "tf-demo"
     }
 
@@ -219,7 +227,7 @@ resource "argocd_application" "tf_managed_app" {
         self_heal   = true
         allow_empty = false
       }
-      sync_option = ["CreateNamespace=true"]
+      sync_options = ["CreateNamespace=true"]
     }
   }
 }
