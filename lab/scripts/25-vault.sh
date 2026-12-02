@@ -37,7 +37,7 @@ else
 fi
 
 # userpass auth (idempotent)
-if ! curl -s "${VAULT_ADDR}/v1/sys/auth" -H "X-Vault-Token: ${VAULT_TOKEN}" | jq -e '.data.userpass' >/dev/null; then
+if ! curl -s "${VAULT_ADDR}/v1/sys/auth" -H "X-Vault-Token: ${VAULT_TOKEN}" | jq -e '.data["userpass/"]' >/dev/null; then
   curl -sfS "${VAULT_ADDR}/v1/sys/auth/userpass" \
     -H "X-Vault-Token: ${VAULT_TOKEN}" \
     -d '{"type":"userpass"}'

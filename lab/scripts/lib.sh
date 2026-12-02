@@ -13,6 +13,13 @@ pw() { # deterministic lab password from a label
 log() { echo "[lab] $(date +%H:%M:%S) $*"; }
 die() { echo "[lab] ERROR: $*" >&2; exit 1; }
 
+require_cmd() {
+  local c
+  for c in "$@"; do
+    command -v "$c" >/dev/null || die "missing required command: $c"
+  done
+}
+
 ensure_net() { # create docker network if missing
   docker network inspect "$1" >/dev/null 2>&1 || docker network create "$1" >/dev/null
 }
@@ -94,8 +101,8 @@ hash_pw() {
 # helm upgrades, since values set accounts.<a>.enabled=false to avoid
 # double-managed clear passwords).
 ensure_account_password() {
-  local account="$1" site="$2" secret="argocd.secret.accounts.${account}"
-  local plain hash
+  local account="$1" site="$2" secret plain hash
+  secret="accounts.${account}.password"
   plain=$(pw "${account}-${site}")
   hash=$(hash_pw "$plain")
   kubectl --context "kind-$site" -n argocd patch secret argocd-secret --type merge \

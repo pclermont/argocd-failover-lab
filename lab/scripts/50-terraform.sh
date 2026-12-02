@@ -40,11 +40,18 @@ done
 ss -ltn 2>/dev/null | grep -q 18080 || die "port-forward 18080 not up"
 
 export TF_VAR_kubeconfig_path="$STATE/kubeconfig"
-export TF_VAR_argocd_server="127.0.0.1:18080"
-export TF_VAR_argocd_token="${ARGOCD_CONFIG_TOKEN_SITE1:?re-run 31-bootstrap site1}"
+# Provider v7 has an empty config schema — it reads these env vars instead.
+export ARGOCD_SERVER="127.0.0.1:18080"
+export ARGOCD_AUTH_TOKEN="${ARGOCD_CONFIG_TOKEN_SITE1:?re-run 31-bootstrap site1}"
+export ARGOCD_INSECURE=true ARGOCD_GRPC_WEB=true
 export TF_VAR_vault_address="$VAULT_ADDR_LAB"
 export TF_VAR_vault_token="lab-root-token"   # lab dev-mode Vault, state file
 export TF_VAR_cluster_credentials_dir="$STATE/tf-creds"
+
+# Dev-mode Vault is in-memory: mounts and secrets vanish on every restart,
+# and Terraform would then send empty bearer tokens to Argo CD.
+bash "$(dirname "$0")/25-vault.sh" >/dev/null 2>&1 \
+  || log "WARN: vault provisioning incomplete — check scripts/25-vault.sh"
 
 label_cluster_secrets() { # module-equivalent: shard + lab/* labels on target-*
   for site in site1 site3; do
@@ -90,6 +97,15 @@ S3_USE_LOCKFILE=false \
     -backend-config="endpoint=http://127.0.0.1:19000" \
     -backend-config="use_path_style=true" \
     -backend-config="shared_credentials_file=$STATE/empty-aws-creds" 2>&1 | grep -aiE "successfully|error" | head -5
+
+# Pre-create destination namespaces on the targets: the tf-managed project
+# (like most production ArgoCD projects) denies cluster-scoped Namespace
+# creates, so CreateNamespace-based sync would fail with
+# "resource :Namespace is not permitted in project".
+for TARGET_CTX in kind-target-s1 kind-target-s3; do
+  kubectl --context "$TARGET_CTX" create ns tf-demo --dry-run=client -o yaml \
+    | kubectl --context "$TARGET_CTX" apply -f - >/dev/null 2>&1 || true
+done
 
 case "${1:-plan}" in
   plan)

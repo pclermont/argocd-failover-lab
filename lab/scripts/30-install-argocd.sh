@@ -26,7 +26,7 @@ install_site() {
     -f "$STATE/lab-values-$site.yaml" \
     --set "controller.metrics.enabled=false" \
     --set "server.metrics.enabled=false" \
-    --wait --timeout 10m 2>&1 | tail -2
+    --force-conflicts --wait --timeout 10m 2>&1 | tail -2
 
   # TLS for the API server via ingress... kind has no ingress controller;
   # instead we expose argocd-server NodePort 30443 is plain HTTP; TLS is

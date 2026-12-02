@@ -17,8 +17,10 @@
 #    applies labels/shard to the secrets post-apply with kubectl (adaptation).
 source "$(dirname "$0")/lib.sh"
 
+# FIX (2026-12-01): API tokens are minted by 31-bootstrap-argocd.sh (CLI flow;
+# v3.5.7 has no working REST token endpoint). This script must not truncate
+# the shared token file.
 TOKEN_FILE="$STATE/argocd-tokens.env"
-: > "$TOKEN_FILE"; chmod 600 "$TOKEN_FILE"
 TF_CREDS="$STATE/tf-creds"
 mkdir -p "$TF_CREDS"; chmod 700 "$TF_CREDS"
 
@@ -72,9 +74,10 @@ for site in site1 site3; do
   log "bootstrapping $site..."
   kubectl --context "$CTX" -n argocd rollout status deploy/argocd-server --timeout=180s >/dev/null
 
-  # RBAC: mirror the real group->role mapping
-  kubectl --context "$CTX" -n argocd patch cm argocd-rbac-cm --type merge \
-    -p '{"data":{"policy.csv":"g, INTACTLAB_PLATFORM-ARGOCD_NON-PROD_ADMIN, role:org-admin\ng, argocd-config, role:org-admin\ng, argocd-enroller, role:org-admin\ng, argocd-readonly, role:readonly\n"}}' >/dev/null
+  # RBAC lives in helm/lab-values.yaml (memory #9: helm owns these resources);
+  # FIX (2026-12-01): removed the inline patch cm argocd-rbac-cm here — it
+  # replaced policy.csv wholesale and dropped the "accounts, update" grant,
+  # breaking cross-account token minting.
 
   need_bcrypt
   for a in argocd-config argocd-enroller argocd-readonly; do
@@ -84,31 +87,8 @@ for site in site1 site3; do
   kubectl --context "$CTX" -n argocd rollout restart deploy/argocd-server >/dev/null
   kubectl --context "$CTX" -n argocd rollout status deploy/argocd-server --timeout=180s >/dev/null
 
-  # API tokens via port-forward (server API accepts bearer after login)
-  kubectl --context "$CTX" -n argocd port-forward svc/argocd-server 18080:443 >/dev/null 2>&1 &
-  PFPID=$!; sleep 3
-  # FIX (2026-12-01): the session POST needs Content-Type: application/json,
-  # otherwise the API answers 415 "Invalid content type" (plain text) and jq fails.
-  # FIX (2026-12-01c): right after rollout restart the Service endpoints still
-  # propagate and the port-forward can briefly reach a backend answering plain
-  # text "Not Found"/"rpc error..." (observed: jq parse error column 4).
-  # api_post (lib.sh) retries non-JSON replies; jq failures become a clean die.
-  login=$(api_post https://127.0.0.1:18080/api/v1/session \
-    "$(jq -n --arg u argocd-config --arg p "$(pw argocd-config-$site)" '{username:$u,password:$p}')" || true)
-  JWT=$(jq -r .token <<<"$login" 2>/dev/null || true)
-  [ -n "$JWT" ] && [ "$JWT" != null ] || { kill $PFPID 2>/dev/null || true; die "argocd-config login failed on $site: ${login:0:120}"; }
-  [ "$site" = site1 ] && echo "export ARGOCD_CONFIG_LOGIN_JWT=$JWT" >> "$TOKEN_FILE"
-  for a in argocd-config argocd-enroller argocd-readonly; do
-    resp=$(api_post "https://127.0.0.1:18080/api/v1/session/user/$a/token" \
-      "{\"id\":\"lab-$a-$site\",\"capabilities\":[\"apiKey\"]}" "$JWT" || true)
-    tok=$(jq -r .token <<<"$resp" 2>/dev/null || true)
-    [ -n "$tok" ] && [ "$tok" != null ] || { kill $PFPID 2>/dev/null || true; die "token mint failed for $a@$site: ${resp:0:120}"; }
-    # sanitized var name: dots/hyphens -> underscores (sourceable)
-    var=$(echo "ARGOCD_${a}_${site}_TOKEN" | tr '.-' '__' | tr '[:lower:]' '[:upper:]')
-    echo "export $var=$tok" >> "$TOKEN_FILE"
-    log "token minted: $a@$site"
-  done
-  kill $PFPID 2>/dev/null || true
+  # FIX (2026-12-01): removed the REST token-mint block here — v3.5.7 returns
+  # 404 on every token path (see 31-bootstrap-argocd.sh, which mints via CLI).
 
   # target-* clusters are registered by terraform/ (Vault KV -> argocd_cluster),
   # so only emit the credential files it reads; both sites get both targets

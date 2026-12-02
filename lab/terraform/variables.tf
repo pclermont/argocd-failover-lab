@@ -1,12 +1,22 @@
-variable "argocd_server" {
-  description = "host:port of the Argo CD API (via kubectl port-forward in the lab)"
-  type        = string
-}
-
+# argocd_server / argocd_token: Argo CD API endpoint + token (the provider's
+# gRPC mode; 50-terraform.sh supplies both via a supervised port-forward).
 variable "argocd_token" {
-  description = "API token (supplied via TF_VAR_argocd_token; never stored in files)"
+  description = "Legacy: provider v7 reads ARGOCD_AUTH_TOKEN env; kept for compatibility"
   type        = string
   sensitive   = true
+  default     = ""
+}
+
+variable "argocd_server" {
+  description = "Legacy: provider v7 reads ARGOCD_SERVER env; kept for compatibility"
+  type        = string
+  default     = ""
+}
+
+variable "kubeconfig_path" {
+  description = "Absolute path to the kubeconfig holding the kind contexts"
+  type        = string
+  default     = "~/.kube/config"
 }
 
 variable "argocd_namespace" {
@@ -55,13 +65,13 @@ variable "clusters" {
     target-s1 = {
       name   = "target-s1"
       server = "https://target-s1-control-plane:6443"
-      shard  = "shard-0"
+      shard  = "0"
       labels = { "lab/env" = "lab", "lab/site" = "site1", "lab/role" = "app" }
     }
     target-s3 = {
       name   = "target-s3"
       server = "https://target-s3-control-plane:6443"
-      shard  = "shard-1"
+      shard  = "1"
       labels = { "lab/env" = "lab", "lab/site" = "site3", "lab/role" = "app" }
     }
   }

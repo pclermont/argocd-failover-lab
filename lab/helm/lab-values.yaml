@@ -26,9 +26,9 @@ configs:
     exec.enabled: "true"
     timeout.reconciliation: "120s"
     accounts.argocd-config: login,apiKey
-    accounts.enroller: login,apiKey
-    accounts.forge: login,apiKey
-    accounts.readonly: login,apiKey
+    accounts.argocd-enroller: login,apiKey
+    accounts.argocd-forge: login,apiKey
+    accounts.argocd-readonly: login,apiKey
     statusbadge.enabled: "false"
   rbac:
     policy.default: role:readonly
@@ -39,16 +39,17 @@ configs:
       p, role:org-admin, clusters, get, *, allow
       p, role:org-admin, repositories, *, *, allow
       p, role:org-admin, applicationsets, *, *, allow
+      p, role:org-admin, projects, *, *, allow
+      p, role:org-admin, clusters, *, *, allow
       p, role:org-admin, accounts, get, *, allow
       p, role:org-admin, accounts, update, *, allow
       p, role:readonly, applications, get, */*, allow
       p, role:readonly, appprojects, get, *, allow
       p, role:readonly, logs, get, *, allow
-      g, INTACTLAB_PLATFORM-ARGOCD_NON-PROD_ADMIN, role:org-admin
       g, argocd-config, role:org-admin
-      g, enroller, role:org-admin
-      g, forge, role:org-admin
-      g, readonly, role:readonly
+      g, argocd-enroller, role:org-admin
+      g, argocd-forge, role:org-admin
+      g, argocd-readonly, role:readonly
   params:
     timeout.reconciliation: 120s
     controller.status.processors: "20"

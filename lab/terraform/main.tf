@@ -130,9 +130,11 @@ resource "argocd_project" "tf_managed" {
       ]
     }
     sync_window {
+      # Schema parity with the production module's window plumbing. A 24h
+      # allow-window never blocks; a real window test is a separate exercise.
       kind      = "allow"
-      schedule  = "0 7 * * *"
-      duration  = "12h"
+      schedule  = "0 0 * * *"
+      duration  = "24h"
       # the Argo API rejects a window with no scope ("requires one of
       # application, cluster or namespace"); provider field is `applications`
       applications = ["*"]
@@ -227,7 +229,8 @@ resource "argocd_application" "tf_managed_app" {
         self_heal   = true
         allow_empty = false
       }
-      sync_options = ["CreateNamespace=true"]
+      # No CreateNamespace: the tf-managed project denies cluster-scoped
+      # Namespace creates; 50-terraform.sh pre-creates tf-demo on targets.
     }
   }
 }
