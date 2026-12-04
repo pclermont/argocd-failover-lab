@@ -1,0 +1,19 @@
+T1 restore start 14:13:12
+An error occurred: backups.velero.io "argocd-config-20261204-141306" not found
+T1 restore end 14:13:12
+backup.velero.io/argocd-config-20261204-141306 created
+Failed
+T1 restore create 14:13:34
+error: unknown flag: --from-backup
+See 'kubectl create --help' for usage.
+{
+  "phase": "Failed",
+  "validationErrors": null,
+  "warnings": null,
+  "errors": null
+}
+T1 restore create 14:15:01
+Restore request "restore-t8v2-141501" submitted successfully.
+Run `velero restore describe restore-t8v2-141501` or `velero restore logs restore-t8v2-141501` for more details.
+T1 restore done 14:25:03
+restore-t8v2-141501	Completed	129	0

@@ -1,0 +1,16 @@
+site3 baked replicas=4
+T2c unfence site3 2026-12-04T13:55:41-0500
+statefulset.apps/argocd-application-controller scaled
+apps=11 not-ok=1
+T3 reconciled 2026-12-04T14:02:25-0500
+app-hook                          Synced      Healthy
+app-manual                        Synced      Healthy
+cluster-target-s1-podinfo         Synced      Healthy
+cluster-target-s3-podinfo         Synced      Healthy
+fb-marker                         Synced      Healthy
+fb-marker2                        OutOfSync   Healthy
+labset-labels-cluster-target-s1   Synced      Healthy
+labset-labels-cluster-target-s3   Synced      Healthy
+labset-unsafe-cluster-target-s1   Synced      Healthy
+labset-unsafe-cluster-target-s3   Synced      Healthy
+tf-podinfo                        Synced      Healthy

@@ -1,0 +1,4 @@
+T3 DNS cutover 14:37:59
+[lab] 14:37:59 site1=172.30.0.5 site3=172.30.0.6 gitea=127.0.0.1 active=172.30.0.5
+[lab] 14:38:01 labdns up: argocd.lab.test -> 172.30.0.5 (switch: ACTIVE=$(cat /home/pclermont/argocd-failover-lab/lab/state/dns/site3.ip) scripts/55-labdns.sh up)
+[14:38:01] healthz=200

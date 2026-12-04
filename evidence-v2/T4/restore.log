@@ -1,0 +1,4 @@
+[lab] 13:55:25 restoring backup argocd-config-20261204185027 into kind-site3 ...
+NAME             BACKUP                         STATUS      STARTED                         COMPLETED                       ERRORS   WARNINGS   CREATED                         SELECTOR
+restore-135525   argocd-config-20261204185027   Completed   2026-12-04 13:55:25 -0500 EST   2026-12-04 13:55:28 -0500 EST   0        89         2026-12-04 13:55:25 -0500 EST   <none>
+[lab] 13:55:31 restore restore-135525 finished: phase=Completed validationErrors=none

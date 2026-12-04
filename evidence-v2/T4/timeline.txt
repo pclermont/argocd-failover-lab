@@ -1,0 +1,7 @@
+T0 fence site1 2026-12-04T13:55:25-0500
+T1 restore start 2026-12-04T13:55:25-0500
+T2 restore-done 2026-12-04T13:55:31-0500
+T2c unfence site3 2026-12-04T13:55:41-0500
+T3 reconciled 2026-12-04T14:02:25-0500
+T4 dns-cutover-start 2026-12-04T14:03:20-0500
+T5 dns-serving 2026-12-04T14:03:32-0500

@@ -1,0 +1,4 @@
+T0 fence site3 14:13:06
+fence: replicas=0
+[lab] 14:13:12 backup_ok argocd-config-20261204-141306
+backup=argocd-config-20261204-141306

@@ -33,18 +33,18 @@ Same scenarios on both architectures; v1 numbers from `evidence/` (see
 `results.md` per-test notes). RTO = fence started → new active serving at
 `https://argocd.lab.test/healthz` 200.
 
-| Metric | v1 (warm standby + backup replication) | v2 (TBD) |
+| Metric | v1 (warm standby + backup replication) | v2 (Velero + shared MinIO bucket) |
 |---|---|---|
-| Warm failover RTO (T4) | **44 s** | |
-| Failback (T8): export+fence+import | ≈30 s | |
-| Failback: unfence → all apps healthy | ≈2 min | |
-| Failback: DNS serving (after host resolver fix) | ≈90 s | |
-| RPO (config drift lost on hard failure) | ≤ backup interval (5 min) | |
-| DR-window changes carried back on failback | Yes (T8: `fb-marker`, incl. broken app faithfully) | |
-| Pod restarts across failover/failback | 0 (postcheck PASS) | |
-| Split-brain safety (old site frozen) | Yes — controllers→0; T3 PASS | |
-| Manual steps in failover | 6+ (export, fetch, decrypt, clean, apply, unfence, DNS) | |
-| Known gaps | Cluster-target secret ownership not cut over (T4 caveat — site3 syncs through site1-created secrets); shard invariant (4 replicas) is a silent-failure trap | |
+| Warm failover RTO (T4) | **44 s** | **≈2 min corrected / 11½ min wall** — fence→restore-complete ≈35 s (restore itself **3 s**), unfence→apps-converged ≈1 min; wall clock inflated only by polling through the intentionally-broken twin `fb-marker2` (v1's T4 didn't have it broken yet) |
+| Failback (T8): fence+backup+DR-copy+restore | ≈30 s | **≈1½ min steady-state** (backup 30 s + restore ≈1 min); first run cost ≈10 min learning the DR-adoption step (velero syncs peer-site backups from object storage at startup — copy the CR by hand and it fails) |
+| Failback: unfence → all apps healthy | ≈2 min | ≈12 min (≈1 min + twin shared-resource-collision remediation; velero restore+unfence re-ran a reconcile and the broken `fb-marker2` twin seized ownership of the shared Deployments) |
+| Failback: DNS serving | ≈90 s | **≤2 s** (dnsmasq switchover unchanged; v1's 90 s was resolver-cache luck, not the mechanism) |
+| RPO (config drift lost on hard failure) | ≤ backup interval (5 min) | ≤ schedule interval (5 min, `*/5` velero cron; coverage incl. cluster-scoped RBAC + secrets) |
+| DR-window changes carried back on failback | Yes (T8: `fb-marker`, incl. broken app faithfully) | Yes (T8-v2: content verified live on target during passive phase, then restored into site1 verbatim — restore content byte-equivalent, twin faithfully OutOfSync) |
+| Pod restarts across failover/failback | 0 (postcheck PASS) | **0** — verified: all target-s1/target-s3 pods restartCount=0, `lab-echo` running since Dec 2 through both cutovers |
+| Split-brain safety (old site frozen) | Yes — controllers→0; T3 PASS | Same mechanism (fence = controllers→0; velero orthogonal) |
+| Manual steps in failover | 6+ (export, fetch, decrypt, clean, apply, unfence, DNS) | **4** (fence, `velero restore` — no fetch/decrypt/strip/apply, unfence, DNS) + DR-adoption wait when restoring a peer-site backup |
+| Known gaps | Cluster-target secret ownership not cut over (T4 caveat); shard invariant (4 replicas) silent-failure trap | DR adoption latency for peer-site backups (≤1 min sync or velero restart); restore skips existing resources unless `--existing-resource-policy=update`; shared-resource twin collision re-ignites on restore+unfence (scenario must dedupe `fb-marker`/`fb-marker2`); same shard trap (v2 T4 unfenced to 1 and hit #114 again) |
 
 ## Test coverage delta
 

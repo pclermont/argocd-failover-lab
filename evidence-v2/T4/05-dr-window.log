@@ -1,0 +1,4 @@
+fb-marker: Synced Healthy 1abc3e4dfde7c97ced4754894c351f7330868232
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                              SELECTOR
+fb-marker-v2   2/2     2            2           4m38s   busy         quay.io/prometheus/busybox:latest   app=fb-marker-v2
+fb-marker: Synced Healthy 1abc3e4dfde7c97ced4754894c351f7330868232
