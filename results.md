@@ -27,6 +27,7 @@ Companion to `~/argocd-failover.md` (source of truth — never edited). Test evi
 21. `55-labdns.sh` serves only the docker network. The **host** needs its own route for `lab.test`: systemd-resolved drop-in `/etc/systemd/resolved.conf.d/lab.conf` (`DNS=172.30.0.1`, `Domains=lab.test`).
 22. `curl` of lab URLs needs `-4`: IPv6 AAAA attempts hang and consume the whole timeout (looks like connection failure; the A record answers in ms).
 23. `91-postcheck.sh` compared whole kubectl `custom-columns` lines (space-padded per column) against single-space-joined baseline fields — never matched, falsely reported "pod restarted". Now compares field-by-field. (Latent until T8 because earlier baselines' pod captures were empty; those PASSes skipped the check.)
+24. The lab ArgoCD endpoint is nodePort **`:30443`**, not `:443` — the doc's portless `https://argocd.lab.test/healthz` is production hostname form; on this host 443 has no listener. Host checks: `curl -4 https://argocd.lab.test:30443/healthz`. (Found at v1 close-out; final-state re-gate 2026-12-04 PASS: site1=4, site3=0, DNS→172.30.0.5, healthz 200. Reusable gates saved as `scenarios/t4-gate.sh`, `scenarios/t8-gate.sh`.)
 
 ## Test results
 
