@@ -1,0 +1,12 @@
+kind-target-s1 lab-demo lab-echo-584bc44949-6vxqn     7079374f-7b6e-476b-9acd-0fd972ac3298   2026-12-02T09:07:39Z
+kind-target-s1 lab-demo lab-echo-584bc44949-92px6     e99d51cf-44d3-42da-a0d0-331c72aca419   2026-12-02T09:07:40Z
+kind-target-s1 lab-demo lab-echo-584bc44949-rrpbg     b3a07e18-9cd0-4781-8693-cd994e6e7bed   2026-12-02T09:07:38Z
+kind-target-s1 lab-demo lab-manual-57d575fb48-jxrzw   71c86a25-d6ea-4f73-a8d0-a3e459f31975   2026-12-02T08:49:34Z
+kind-target-s1 lab-demo lab-manual-57d575fb48-zbc7k   0fd0e5c6-f801-4927-9578-e899192c07fa   2026-12-02T08:49:34Z
+kind-target-s1 lab-demo lab-unsafe-85df4bc6d8-2vghk   8276dadd-f408-4d47-baba-aff191aa549d   2026-12-02T08:50:28Z
+kind-target-s1 lab-demo lab-unsafe-85df4bc6d8-ff92j   151c910e-3491-4c7e-991b-145a9f5860c8   2026-12-02T08:50:28Z
+kind-target-s3 lab-demo lab-echo-584bc44949-brvlq     6cacf273-8275-4360-bb2f-cebf46f06bc0   2026-12-02T09:07:46Z
+kind-target-s3 lab-demo lab-echo-584bc44949-ct4ft     629c9d2d-c753-4441-8ec4-fdeffaf810ac   2026-12-02T09:07:47Z
+kind-target-s3 lab-demo lab-echo-584bc44949-gv9mb     1823ce98-5e1e-43a7-a3b9-5249bf2432ef   2026-12-02T09:07:44Z
+kind-target-s3 lab-demo lab-unsafe-85df4bc6d8-6xg2m   723264d6-6821-483a-8e5c-b605275770e1   2026-12-02T08:50:28Z
+kind-target-s3 lab-demo lab-unsafe-85df4bc6d8-g96h2   12bf2e0c-b775-4a12-a09e-8df5d451a439   2026-12-02T08:50:28Z

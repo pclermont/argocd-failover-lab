@@ -1,0 +1,9 @@
+kind-target-s1	lab-demo	Deployment	lab-echo	0efdefa3-7365-4290-bd66-edf5aa5b241d	83226
+kind-target-s1	lab-demo	Deployment	lab-manual	4b7d4a09-fd8d-4beb-8070-bfa3f453089f	80985
+kind-target-s1	lab-demo	Deployment	lab-unsafe	84c452de-7b0f-4616-87ee-d65e8f41ccad	81142
+kind-target-s1	lab-demo	ConfigMap	kube-root-ca.crt	1f7d8ea6-8fc7-40d1-a55f-7e9ef704f4ec	79507
+kind-target-s1	lab-demo	Service	lab-echo	f52bee39-8a1e-4c00-8bb4-de1e20e825fa	81004
+kind-target-s3	lab-demo	Deployment	lab-echo	09cda713-a5d1-4576-8523-902643b29bbe	82707
+kind-target-s3	lab-demo	Deployment	lab-unsafe	93074acc-9e42-41b9-9638-c492a7ac2658	81051
+kind-target-s3	lab-demo	ConfigMap	kube-root-ca.crt	f5966ada-28ca-4b99-8b9a-41339f41ea4e	79454
+kind-target-s3	lab-demo	Service	lab-echo	4aed2fff-a9ce-424c-8569-7cb084e73170	80929

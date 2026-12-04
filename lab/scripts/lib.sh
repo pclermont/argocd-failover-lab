@@ -4,7 +4,8 @@ set -euo pipefail
 LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$LAB/state"
 BIN="$LAB/bin"
-mkdir -p "$STATE" "$BIN"
+EVIDENCE="$(cd "$LAB/.." && pwd)/evidence"
+mkdir -p "$STATE" "$BIN" "$EVIDENCE"
 
 pw() { # deterministic lab password from a label
   echo "Lab-$(echo -n "argocd-failover-2026-$1" | sha256sum | cut -c1-18)-x"

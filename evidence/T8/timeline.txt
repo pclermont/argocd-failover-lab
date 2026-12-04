@@ -1,0 +1,6 @@
+T8 t0 (baseline+staged marker): 13:17:43Z
+T8 t1 (fence site3): 14:17:09Z
+T8 t2 (import site1): 14:17:18Z
+T8 t3 (site1 controllers up): 14:18:14Z
+T8 t4 (DNS -> site1, host healthz 200): 14:27:50Z
+T8 postcheck PASS + results recorded: 14:33:54Z

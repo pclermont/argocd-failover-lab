@@ -1,0 +1,9 @@
+kind-site1 app-hook                          Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 app-manual                        Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 cluster-target-s1-podinfo         OutOfSync   Missing   f178cfde3401c56a600149d2c5c6bbaa552dc63b
+kind-site1 cluster-target-s3-podinfo         OutOfSync   Missing   f178cfde3401c56a600149d2c5c6bbaa552dc63b
+kind-site1 labset-labels-cluster-target-s1   Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 labset-labels-cluster-target-s3   Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 labset-unsafe-cluster-target-s1   Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 labset-unsafe-cluster-target-s3   Synced      Healthy   5148c8356dadde41423710a95fc7b28ecb681499
+kind-site1 tf-podinfo                        Synced      Healthy   f178cfde3401c56a600149d2c5c6bbaa552dc63b

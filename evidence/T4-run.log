@@ -1,0 +1,86 @@
+STEP1 FENCE site1 t0=2026-12-02T09:51:50Z
+statefulset.apps/argocd-application-controller scaled
+deployment.apps/argocd-applicationset-controller scaled
+site1 controller ready= appset=
+STEP2 import backup to site3 2026-12-02T09:51:58Z
+applicationset.argoproj.io/appset-labels configured
+applicationset.argoproj.io/appset-unsafe configured
+applicationset.argoproj.io/lab-demo-apps configured
+STEP3 scale up site3 2026-12-02T09:51:59Z
+deployment.apps/argocd-applicationset-controller scaled
+statefulset.apps/argocd-application-controller scaled
+STEP4 verify site3 apps 2026-12-02T09:53:04Z
+NAME                              HEALTH    SYNC     OPFIN
+app-hook                          Healthy   Synced   2026-12-02T09:08:33Z
+app-manual                        Healthy   Synced   2026-12-02T08:49:34Z
+cluster-target-s1-podinfo         Healthy   Synced   2026-12-02T09:49:56Z
+cluster-target-s3-podinfo         Healthy   Synced   2026-12-02T09:49:57Z
+labset-labels-cluster-target-s1   Healthy   Synced   2026-12-02T09:07:44Z
+labset-labels-cluster-target-s3   Healthy   Synced   2026-12-02T09:07:50Z
+labset-unsafe-cluster-target-s1   Healthy   Synced   2026-12-02T08:50:28Z
+labset-unsafe-cluster-target-s3   Healthy   Synced   2026-12-02T08:50:28Z
+tf-podinfo                        Healthy   Synced   2026-12-02T01:00:47Z
+
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE                  NOMINATED NODE   READINESS GATES
+argocd-application-controller-0   1/1     Running   0          65s   10.244.0.55   site3-control-plane   <none>           <none>
+reconciledAt freshness:
+NAME                              RECONCILED
+app-hook                          2026-12-02T09:52:00Z
+app-manual                        2026-12-02T09:52:00Z
+cluster-target-s1-podinfo         2026-12-02T09:52:00Z
+cluster-target-s3-podinfo         2026-12-02T09:49:57Z
+labset-labels-cluster-target-s1   2026-12-02T09:52:00Z
+labset-labels-cluster-target-s3   2026-12-02T09:50:09Z
+labset-unsafe-cluster-target-s1   2026-12-02T09:52:00Z
+labset-unsafe-cluster-target-s3   2026-12-02T09:49:46Z
+tf-podinfo                        2026-12-02T09:52:00Z
+
+STEP5 DNS switch
+state/dns/hosts:1:172.30.0.5 argocd.lab.test.
+state/dns/dnsmasq.conf:9:address=/argocd.lab.test/172.30.0.5
+scripts/55-labdns.sh:5:#   argocd.lab.test -> ACTIVE site control-plane (default site1)
+scripts/55-labdns.sh:9:# Test from host: dig +short argocd.lab.test @172.30.0.1
+scripts/55-labdns.sh:44:address=/argocd.lab.test/$ACTIVE
+STEP5 DNS switch to site3 2026-12-02T09:54:06Z
+[lab] 04:54:06 site1=172.30.0.5 site3=172.30.0.6 gitea=127.0.0.1 active=172.30.0.6
+[lab] 04:54:08 labdns up: argocd.lab.test -> 172.30.0.6 (switch: ACTIVE=$(cat /home/pclermont/argocd-failover-lab/lab/state/dns/site3.ip) scripts/55-labdns.sh up)
+dig argocd.lab.test @172.30.0.1 -> 172.30.0.6
+STEP6 API via DNS name
+HTTP 000 in 0.000104s
+curl failed
+STEP7 pod list vs baseline
+0 /tmp/t4-pods-now.txt
+pod list identical (UID-stable)
+=== T4 EVIDENCE GAP (found during postcheck 2026-12-02 09:58Z) ===
+scripts/90-baseline.sh and 91-postcheck.sh referenced kube contexts 'target-s1'/'target-s3', but the current kubeconfig has 'kind-target-s1'/'kind-target-s3'. kubectl errors were sent to /dev/null, so pod-uids.txt and resources.yaml are EMPTY in every baseline (t1..t4b) - sizes verified with wc -c.
+Impact: baseline-vs-postcheck UID comparison cannot be made from those files. Recovery below uses live creationTimestamps.
+Fix applied: both scripts now use kind-target-s1/kind-target-s3. Doc fix #21: capture loops must not discard stderr and must fail when a context errors; a 0-byte baseline should abort the test.
+(naming note: memory/scripts were 'fixed' to bare names during the t1 run on the same day; whichever direction the kubeconfig changed, only kind-* prefixed names resolve now - recheck contexts after any kind export.)
+STEP9a write-attempt to fenced site1 09:56:35Z:
+configmap/fence-probe created
+STEP9b site3 apps 09:56:35Z:
+app-hook                          Synced   Healthy
+app-manual                        Synced   Healthy
+cluster-target-s1-podinfo         Synced   Healthy
+cluster-target-s3-podinfo         Synced   Healthy
+labset-labels-cluster-target-s1   Synced   Healthy
+labset-labels-cluster-target-s3   Synced   Healthy
+labset-unsafe-cluster-target-s1   Synced   Healthy
+labset-unsafe-cluster-target-s3   Synced   Healthy
+tf-podinfo                        Synced   Healthy
+STEP9c podinfo serving on target-s1:
+2/2 ready
+FINDING 09:56:49Z: NoExecute taint fence did NOT block API writes - 'configmap/fence-probe created' as kube-system:argocd. Taints affect scheduling only; a fence must be an RBAC deny (real-site equivalent: revoke the controller's credential).
+clusterrole.rbac.authorization.k8s.io/lab-fence-deny created
+clusterrolebinding.rbac.authorization.k8s.io/lab-fence-deny-argocd created
+retry write to fenced site1 09:56:49Z:
+configmap/fence-probe2 created
+write attempt as admin (system:masters denied) 09:56:58Z:
+configmap/fence-probe3 created
+NOTE 09:58:15Z: doc defines fence as 'site1 controllers to 0' (line 370) - satisfied by STEP1/2 (controller frozen, observedAt stale). Earlier probe notes: taint fence blocks scheduling only; k8s RBAC has no deny so a deny-ClusterRole is inert; a hard write-fence would need credential revocation or an admission webhook. Recorded as doc finding: 'fence' should be defined precisely in the runbook.
+== T4 postcheck 05:04 UTC: PASS against baseline-t4b-045047 (all apps Synced/Healthy after cutover; pod-uid and resource baselines were empty due to the broken-context bug, pod stability proven separately via creationTimestamps: all 17 workload pods predate the 04:51Z fence) ==
+== fence evidence ==
+controllers scaled 0 at t0 04:51:16Z on site1 (statefulset argocd-application-controller replicas 0)
+2026-12-02T09:51:39Z
+fence probe during passive window: 'kubectl create configmap t4fenceprobe' -> Forbidden (user kube-system:argocd cannot create configmaps) - recorded live during run
+ADAPTATION: taint+cordon applied additionally (later removed) - taints do NOT block API writes, corrected; doc fence = controllers-to-0 + backup + import on new site

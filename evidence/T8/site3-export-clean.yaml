@@ -1,0 +1,678 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"app-hook","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"project":"default","source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}},"status":{"controllerNamespace":"argocd","health":{"lastTransitionTime":"2026-12-02T08:41:29Z","status":"Healthy"},"history":[{"deployStartedAt":"2026-12-02T09:08:30Z","deployedAt":"2026-12-02T09:08:33Z","id":0,"initiatedBy":{"username":"argocd-config"},"revision":"5148c8356dadde41423710a95fc7b28ecb681499","source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}],"operationState":{"finishedAt":"2026-12-02T09:08:33Z","message":"successfully
+      synced (no more tasks)","operation":{"initiatedBy":{"username":"argocd-config"},"retry":{},"sync":{"revision":"5148c8356dadde41423710a95fc7b28ecb681499","source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}},"phase":"Succeeded","startedAt":"2026-12-02T09:08:30Z","syncResult":{"resources":[{"group":"batch","hookPhase":"Succeeded","hookType":"PostSync","images":["quay.io/prometheus/busybox:latest"],"kind":"Job","message":"Reached
+      expected number of succeeded pods","name":"lab-hook-postsync","namespace":"lab-demo","status":"Synced","syncPhase":"PostSync","version":"v1"}],"revision":"5148c8356dadde41423710a95fc7b28ecb681499","source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}},"reconciledAt":"2026-12-02T09:47:56Z","resourceHealthSource":"appTree","resources":[{"group":"batch","hook":true,"kind":"Job","name":"lab-hook-postsync","namespace":"lab-demo","requiresPruning":true,"version":"v1"}],"sourceHydrator":{},"sourceType":"Directory","summary":{"images":["quay.io/prometheus/busybox:latest"]},"sync":{"comparedTo":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}},"revision":"5148c8356dadde41423710a95fc7b28ecb681499","status":"Synced"}}}
+
+      '
+  name: app-hook
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s1
+    namespace: lab-demo
+  project: default
+  source:
+    path: apps-hook
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"app-manual","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"project":"default","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}},"status":{"controllerNamespace":"argocd","health":{"lastTransitionTime":"2026-12-02T08:49:37Z","status":"Healthy"},"history":[{"deployStartedAt":"2026-12-02T08:49:34Z","deployedAt":"2026-12-02T08:49:34Z","id":0,"initiatedBy":{"automated":true},"revision":"3a08b5ce69c1dec668fa6a146a8d63561a9548a1","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}],"operationState":{"finishedAt":"2026-12-02T08:49:34Z","message":"successfully
+      synced (all tasks run)","operation":{"initiatedBy":{"automated":true},"retry":{"limit":5},"sync":{"prune":true,"revision":"3a08b5ce69c1dec668fa6a146a8d63561a9548a1","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}},"phase":"Succeeded","startedAt":"2026-12-02T08:49:34Z","syncResult":{"resources":[{"group":"apps","hookPhase":"Running","images":["quay.io/prometheus/busybox:latest"],"kind":"Deployment","message":"deployment.apps/lab-manual
+      created","name":"lab-manual","namespace":"lab-demo","status":"Synced","syncPhase":"Sync","version":"v1"}],"revision":"3a08b5ce69c1dec668fa6a146a8d63561a9548a1","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}}},"reconciledAt":"2026-12-02T09:49:59Z","resourceHealthSource":"appTree","resources":[{"group":"apps","kind":"Deployment","name":"lab-manual","namespace":"lab-demo","status":"Synced","version":"v1"}],"sourceHydrator":{},"sourceType":"Directory","summary":{"images":["quay.io/prometheus/busybox:latest"]},"sync":{"comparedTo":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"}},"revision":"5148c8356dadde41423710a95fc7b28ecb681499","status":"Synced"}}}
+
+      '
+  name: app-manual
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s1
+    namespace: lab-demo
+  project: default
+  source:
+    path: apps-manual
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    argocd.argoproj.io/hydrate: normal
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  name: cluster-target-s1-podinfo
+  namespace: argocd
+spec:
+  destination:
+    namespace: demo
+    server: https://target-s1-control-plane:6443
+  project: tf-managed
+  revisionHistoryLimit: 10
+  source:
+    path: podinfo
+    repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: false
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    argocd.argoproj.io/hydrate: normal
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  name: cluster-target-s3-podinfo
+  namespace: argocd
+spec:
+  destination:
+    namespace: demo
+    server: https://target-s3-control-plane:6443
+  project: tf-managed
+  revisionHistoryLimit: 10
+  source:
+    path: podinfo
+    repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: false
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"fb-marker","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s3","namespace":"lab-demo"},"project":"default","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}
+
+      '
+    refresh: '1796393041'
+  name: fb-marker
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s3
+    namespace: lab-demo
+  project: default
+  source:
+    path: apps-manual
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"fb-marker2","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s3"},"project":"default","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}
+
+      '
+  name: fb-marker2
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s3
+  project: default
+  source:
+    path: apps-manual
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: labset-labels-cluster-target-s1
+  namespace: argocd
+spec:
+  destination:
+    namespace: lab-demo
+    server: https://target-s1-control-plane:6443
+  project: default
+  source:
+    path: apps
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: labset-labels-cluster-target-s3
+  namespace: argocd
+spec:
+  destination:
+    namespace: lab-demo
+    server: https://target-s3-control-plane:6443
+  project: default
+  source:
+    path: apps
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  name: labset-unsafe-cluster-target-s1
+  namespace: argocd
+spec:
+  destination:
+    namespace: lab-demo
+    server: https://target-s1-control-plane:6443
+  project: default
+  source:
+    path: apps-unsafe
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  name: labset-unsafe-cluster-target-s3
+  namespace: argocd
+spec:
+  destination:
+    namespace: lab-demo
+    server: https://target-s3-control-plane:6443
+  project: default
+  source:
+    path: apps-unsafe
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"labels":{"managed-by":"terraform"},"name":"tf-podinfo","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s1","namespace":"tf-demo"},"project":"tf-managed","revisionHistoryLimit":10,"source":{"helm":{"values":"\"replicaCount\":
+      1\n"},"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"},"syncPolicy":{"automated":{"allowEmpty":false,"prune":true,"selfHeal":true}}},"status":{"controllerNamespace":"argocd","health":{"lastTransitionTime":"2026-12-02T01:00:52Z","status":"Healthy"},"history":[{"deployStartedAt":"2026-12-02T01:00:47Z","deployedAt":"2026-12-02T01:00:47Z","id":0,"initiatedBy":{"username":"argocd-config"},"revision":"f178cfde3401c56a600149d2c5c6bbaa552dc63b","source":{"helm":{"values":"\"replicaCount\":
+      1\n"},"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"}}],"operationState":{"finishedAt":"2026-12-02T01:00:47Z","message":"successfully
+      synced (all tasks run)","operation":{"initiatedBy":{"username":"argocd-config"},"retry":{},"sync":{"revision":"f178cfde3401c56a600149d2c5c6bbaa552dc63b","source":{"helm":{"values":"\"replicaCount\":
+      1\n"},"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"},"syncOptions":["CreateNamespace=true"]}},"phase":"Succeeded","startedAt":"2026-12-02T01:00:47Z","syncResult":{"resources":[{"group":"","hookPhase":"Running","kind":"Service","message":"service/tf-podinfo
+      created","name":"tf-podinfo","namespace":"tf-demo","status":"Synced","syncPhase":"Sync","version":"v1"},{"group":"apps","hookPhase":"Running","images":["ghcr.io/stefanprodan/podinfo:6.7.1"],"kind":"Deployment","message":"deployment.apps/tf-podinfo
+      created","name":"tf-podinfo","namespace":"tf-demo","status":"Synced","syncPhase":"Sync","version":"v1"}],"revision":"f178cfde3401c56a600149d2c5c6bbaa552dc63b","source":{"helm":{"values":"\"replicaCount\":
+      1\n"},"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"}}},"reconciledAt":"2026-12-02T09:47:36Z","resourceHealthSource":"appTree","resources":[{"kind":"Service","name":"tf-podinfo","namespace":"tf-demo","status":"Synced","version":"v1"},{"group":"apps","kind":"Deployment","name":"tf-podinfo","namespace":"tf-demo","status":"Synced","version":"v1"}],"sourceHydrator":{},"sourceType":"Helm","summary":{"images":["ghcr.io/stefanprodan/podinfo:6.7.1"]},"sync":{"comparedTo":{"destination":{"name":"cluster-target-s1","namespace":"tf-demo"},"source":{"helm":{"values":"\"replicaCount\":
+      1\n"},"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"}},"revision":"f178cfde3401c56a600149d2c5c6bbaa552dc63b","status":"Synced"}}}
+
+      '
+  labels:
+    managed-by: terraform
+  name: tf-podinfo
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s1
+    namespace: tf-demo
+  project: tf-managed
+  revisionHistoryLimit: 10
+  source:
+    helm:
+      values: '"replicaCount": 1
+
+        '
+    path: podinfo
+    repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"ApplicationSet","metadata":{"annotations":{},"name":"appset-labels","namespace":"argocd"},"spec":{"generators":[{"clusters":{"selector":{"matchLabels":{"lab":"true"}}}}],"goTemplate":true,"goTemplateOptions":["missingkey=error"],"syncPolicy":{"preserveResourcesOnDeletion":true},"template":{"metadata":{"name":"labset-labels-{{.name}}"},"spec":{"destination":{"namespace":"lab-demo","server":"{{.server}}"},"project":"default","source":{"path":"apps","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}},"status":{"conditions":[{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"False","type":"ErrorOccurred"},{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"Successfully
+      generated parameters for all Applications","reason":"ParametersGenerated","status":"True","type":"ParametersGenerated"},{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"True","type":"ResourcesUpToDate"}],"health":{"message":"All
+      applications have been generated successfully","status":"Healthy"},"resources":[{"group":"argoproj.io","health":{"status":"Healthy"},"kind":"Application","name":"labset-labels-cluster-target-s1","namespace":"argocd","status":"Synced","version":"v1alpha1"},{"group":"argoproj.io","health":{"status":"Healthy"},"kind":"Application","name":"labset-labels-cluster-target-s3","namespace":"argocd","status":"OutOfSync","version":"v1alpha1"}],"resourcesCount":2}}
+
+      '
+  name: appset-labels
+  namespace: argocd
+spec:
+  generators:
+  - clusters:
+      selector:
+        matchLabels:
+          lab: 'true'
+  goTemplate: true
+  goTemplateOptions:
+  - missingkey=error
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: labset-labels-{{.name}}
+    spec:
+      destination:
+        namespace: lab-demo
+        server: '{{.server}}'
+      project: default
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"ApplicationSet","metadata":{"annotations":{},"name":"appset-unsafe","namespace":"argocd"},"spec":{"generators":[{"clusters":{"selector":{"matchLabels":{"lab":"true"}}}}],"goTemplate":true,"goTemplateOptions":["missingkey=error"],"template":{"metadata":{"name":"labset-unsafe-{{.name}}"},"spec":{"destination":{"namespace":"lab-demo","server":"{{.server}}"},"project":"default","source":{"path":"apps-unsafe","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}},"status":{"conditions":[{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"False","type":"ErrorOccurred"},{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"Successfully
+      generated parameters for all Applications","reason":"ParametersGenerated","status":"True","type":"ParametersGenerated"},{"lastTransitionTime":"2026-12-02T08:41:29Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"True","type":"ResourcesUpToDate"}],"health":{"message":"All
+      applications have been generated successfully","status":"Healthy"},"resources":[{"group":"argoproj.io","health":{"status":"Missing"},"kind":"Application","name":"labset-unsafe-cluster-target-s1","namespace":"argocd","status":"OutOfSync","version":"v1alpha1"},{"group":"argoproj.io","health":{"status":"Missing"},"kind":"Application","name":"labset-unsafe-cluster-target-s3","namespace":"argocd","status":"OutOfSync","version":"v1alpha1"}],"resourcesCount":2}}
+
+      '
+  name: appset-unsafe
+  namespace: argocd
+spec:
+  generators:
+  - clusters:
+      selector:
+        matchLabels:
+          lab: 'true'
+  goTemplate: true
+  goTemplateOptions:
+  - missingkey=error
+  template:
+    metadata:
+      name: labset-unsafe-{{.name}}
+    spec:
+      destination:
+        namespace: lab-demo
+        server: '{{.server}}'
+      project: default
+      source:
+        path: apps-unsafe
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"ApplicationSet","metadata":{"annotations":{},"name":"lab-demo-apps","namespace":"argocd"},"spec":{"generators":[{"clusters":{"selector":{"matchLabels":{"argocd.argoproj.io/secret-type":"cluster","lab/env":"lab"}},"template":{"metadata":{},"spec":{"destination":{},"project":""}}}}],"template":{"metadata":{"name":"{{name}}-podinfo"},"spec":{"destination":{"namespace":"demo","server":"{{server}}"},"project":"tf-managed","revisionHistoryLimit":10,"source":{"path":"podinfo","repoURL":"http://gitea.lab.dev:3000/platform/demo-charts.git","targetRevision":"master"},"syncPolicy":{"automated":{"allowEmpty":false,"prune":true,"selfHeal":false}}}},"templatePatch":""},"status":{"conditions":[{"lastTransitionTime":"2026-12-02T00:15:14Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"False","type":"ErrorOccurred"},{"lastTransitionTime":"2026-12-02T00:15:14Z","message":"Successfully
+      generated parameters for all Applications","reason":"ParametersGenerated","status":"True","type":"ParametersGenerated"},{"lastTransitionTime":"2026-12-02T00:15:14Z","message":"All
+      applications have been generated successfully","reason":"ApplicationSetUpToDate","status":"True","type":"ResourcesUpToDate"}],"health":{"message":"All
+      applications have been generated successfully","status":"Healthy"},"resources":[{"group":"argoproj.io","health":{"status":"Progressing"},"kind":"Application","name":"cluster-target-s1-podinfo","namespace":"argocd","status":"Synced","version":"v1alpha1"},{"group":"argoproj.io","health":{"status":"Healthy"},"kind":"Application","name":"cluster-target-s3-podinfo","namespace":"argocd","status":"OutOfSync","version":"v1alpha1"}],"resourcesCount":2}}
+
+      '
+  name: lab-demo-apps
+  namespace: argocd
+spec:
+  generators:
+  - clusters:
+      selector:
+        matchLabels:
+          argocd.argoproj.io/secret-type: cluster
+          lab/env: lab
+      template:
+        metadata: {}
+        spec:
+          destination: {}
+          project: ''
+  template:
+    metadata:
+      name: '{{name}}-podinfo'
+    spec:
+      destination:
+        namespace: demo
+        server: '{{server}}'
+      project: tf-managed
+      revisionHistoryLimit: 10
+      source:
+        path: podinfo
+        repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+        targetRevision: master
+      syncPolicy:
+        automated:
+          allowEmpty: false
+          prune: true
+          selfHeal: false
+  templatePatch: ''
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"AppProject","metadata":{"annotations":{},"name":"default","namespace":"argocd"},"spec":{"clusterResourceWhitelist":[{"group":"*","kind":"*"}],"destinations":[{"namespace":"*","server":"*"}],"sourceRepos":["*"]},"status":{}}
+
+      '
+  name: default
+  namespace: argocd
+spec:
+  clusterResourceWhitelist:
+  - group: '*'
+    kind: '*'
+  destinations:
+  - namespace: '*'
+    server: '*'
+  sourceRepos:
+  - '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"AppProject","metadata":{"annotations":{},"name":"lab","namespace":"argocd"},"spec":{"clusterResourceWhitelist":[{"group":"*","kind":"*"}],"description":"ArgoCD
+      failover lab","destinations":[{"namespace":"*","server":"https://kubernetes.default.svc"},{"namespace":"*","server":"*"}],"namespaceResourceWhitelist":[{"group":"*","kind":"*"}],"sourceRepos":["https://git.lab.dev","https://git.lab","*"]}}
+
+      '
+  name: lab
+  namespace: argocd
+spec:
+  clusterResourceWhitelist:
+  - group: '*'
+    kind: '*'
+  description: ArgoCD failover lab
+  destinations:
+  - namespace: '*'
+    server: https://kubernetes.default.svc
+  - namespace: '*'
+    server: '*'
+  namespaceResourceWhitelist:
+  - group: '*'
+    kind: '*'
+  sourceRepos:
+  - https://git.lab.dev
+  - https://git.lab
+  - '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"argoproj.io/v1alpha1","kind":"AppProject","metadata":{"annotations":{},"name":"tf-managed","namespace":"argocd"},"spec":{"description":"Project
+      managed by Terraform (lab)","destinations":[{"name":"cluster-target-s1","namespace":"tf-demo"},{"namespace":"demo","server":"https://target-s1-control-plane:6443"},{"namespace":"demo","server":"https://target-s3-control-plane:6443"}],"roles":[{"description":"read-only
+      role created by terraform","name":"reader","policies":["p, proj:tf-managed:reader,
+      applications, get, tf-managed/*, allow"]}],"sourceRepos":["http://gitea.lab.dev:3000/platform/demo-charts.git"],"syncWindows":[{"applications":["*"],"duration":"24h","kind":"allow","schedule":"0
+      0 * * *","timeZone":"UTC"}]},"status":{"jwtTokensByRole":{"reader":{}}}}
+
+      '
+  name: tf-managed
+  namespace: argocd
+spec:
+  description: Project managed by Terraform (lab)
+  destinations:
+  - name: cluster-target-s1
+    namespace: tf-demo
+  - namespace: demo
+    server: https://target-s1-control-plane:6443
+  - namespace: demo
+    server: https://target-s3-control-plane:6443
+  roles:
+  - description: read-only role created by terraform
+    name: reader
+    policies:
+    - p, proj:tf-managed:reader, applications, get, tf-managed/*, allow
+  sourceRepos:
+  - http://gitea.lab.dev:3000/platform/demo-charts.git
+  syncWindows:
+  - applications:
+    - '*'
+    duration: 24h
+    kind: allow
+    schedule: 0 0 * * *
+    timeZone: UTC
+---
+apiVersion: v1
+data:
+  config: eyJiZWFyZXJUb2tlbiI6ImV5SmhiR2NpT2lKU1V6STFOaUlzSW10cFpDSTZJbVZqUTBKVlJXUTJkRTV3VkVFMlYxaFdkRFJJWW5KYWExVldNbEZrVVdGV1RISnlSSFEwYlhGVU9GVWlmUS5leUpwYzNNaU9pSnJkV0psY201bGRHVnpMM05sY25acFkyVmhZMk52ZFc1MElpd2lhM1ZpWlhKdVpYUmxjeTVwYnk5elpYSjJhV05sWVdOamIzVnVkQzl1WVcxbGMzQmhZMlVpT2lKaGNtZHZZMlFpTENKcmRXSmxjbTVsZEdWekxtbHZMM05sY25acFkyVmhZMk52ZFc1MEwzTmxZM0psZEM1dVlXMWxJam9pWVhKbmIyTmtMV05qTFdwM2RDSXNJbXQxWW1WeWJtVjBaWE11YVc4dmMyVnlkbWxqWldGalkyOTFiblF2YzJWeWRtbGpaUzFoWTJOdmRXNTBMbTVoYldVaU9pSmhjbWR2WTJRdFlYQndiR2xqWVhScGIyNHRZMjl1ZEhKdmJHeGxjaUlzSW10MVltVnlibVYwWlhNdWFXOHZjMlZ5ZG1salpXRmpZMjkxYm5RdmMyVnlkbWxqWlMxaFkyTnZkVzUwTG5WcFpDSTZJamN3T0dZM1lUZ3lMVEkxWlRJdE5HRXlZeTA1TUdNMkxUQXlOMlV4TTJFMFl6UTFOU0lzSW5OMVlpSTZJbk41YzNSbGJUcHpaWEoyYVdObFlXTmpiM1Z1ZERwaGNtZHZZMlE2WVhKbmIyTmtMV0Z3Y0d4cFkyRjBhVzl1TFdOdmJuUnliMnhzWlhJaWZRLlBXMzhuZ0IyVXgzVGpvREZPNTg5NmMyblRyaDdiZFJZZy1Qak9zYzZWQS1IeDIxWlhlVTFPel81ZEFCN0xpcHJ4TnN3Y3ZtNkw1aWd6YVpDUzFjMm5rOGdZeGZZZm5zbnhlRE1FVG9tdC05bmRjY18tcXpGdE41ZlU4aTlURmpzUmlUTGM5NHlTSUxJa2t2akVvMjVoUGhtOHJrYVlfR2JxQVF4UUc4LWs1TTlia3Vhd1RoYnBlbjF4YUZYNllFNkJQWXdoSmcwSDFnRkxCMFB6NkNFWFlVbnRtRVVEUEVYSEFSV0txc25HckhGLVF1R2Q2cEdhaE5iWjk0RlR5QUQ5VjJLXzF2S3V6U1pDQ3FqZU45NUY2OFg0NTZ1X2VuTTd3RkFBSjFONFo4SEFjYVBLZDRqUy03ZXhlYXFKT2VxUy1ETVFQRkhfeFFyU2FYMHlXS2pfZyIsInRsc0NsaWVudENvbmZpZyI6eyJpbnNlY3VyZSI6ZmFsc2UsInNlcnZlck5hbWUiOiJ0YXJnZXQtczEtY29udHJvbC1wbGFuZSIsImNhRGF0YSI6IkxTMHRMUzFDUlVkSlRpQkRSVkpVU1VaSlEwRlVSUzB0TFMwdENrMUpTVVJDVkVORFFXVXlaMEYzU1VKQlowbEpaV0p0YTJ0alNIbDROVVYzUkZGWlNrdHZXa2xvZG1OT1FWRkZURUpSUVhkR1ZFVlVUVUpGUjBFeFZVVUtRWGhOUzJFelZtbGFXRXAxV2xoU2JHTjZRV1ZHZHpCNVRtcEZlVTFFUlhoT2FrRXpUV3BhWVVaM01IcE9ha1Y0VFdwbmVFNXFSWGxOYWxwaFRVSlZlQXBGZWtGU1FtZE9Wa0pCVFZSRGJYUXhXVzFXZVdKdFZqQmFXRTEzWjJkRmFVMUJNRWREVTNGSFUwbGlNMFJSUlVKQlVWVkJRVFJKUWtSM1FYZG5aMFZMQ2tGdlNVSkJVVVJIWWpodGF6WkdkbEEwT0RVMmNEa3haM0ozUWtkcVJHaEpaMFZLZWtSck4zUXpObkZqZWk4NVZVOUVRVXhDVkZaUWVUbG1RMUJ6Y1U4S2EwbzFXREowSzBsbFRISTBTakY1ZERJeFZEZ3dlSHBJU1d0TFVqZFFaVTk1UTNac1NsSjRabG8yT1VSeFdFZE9Na1o0VlRoRWJISlplblZZYTJOWFdRcDNRVTVMYUZJeVZqVk1laTlzYzFsSlZrSk9iME5RTDFFeVlVZElPREpoTm5jeE5GZzRUUzkxVFhkaU9HZFdWbTVQTHlzMk5IY3JXRkY0WTJaQ1R5dDRDazlLVXpsek5WazFjR0ZsTlZkdGJ6QkxXVlZITm5kNU16TnpSRTQ1YVZaMVEySlJXUzlWTVhkUlMyNW9hakYwVEZoMWF6WmhUamw1WTFkNVFWbDVSbWdLU25kelExcFlWeXRNVTBOSU1XOXlZbTAwV21kWFdsTlFjMkYyYUZSWVYyaHNTVXd2ZEhneVZqWmFaeXRyUjNCaFJ6WjRaek5FUzJSbVZtbHhObTh4V0Fwalkyb3laMVZxVjNCRU5tOTRla1ZCU21ORGJtMDRXbkpGUlVFMVFXZE5Ra0ZCUjJwWFZFSllUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVU53UkVGUUNrSm5UbFpJVWsxQ1FXWTRSVUpVUVVSQlVVZ3ZUVUl3UjBFeFZXUkVaMUZYUWtKVWNHUm1TWFpLSzFKWFpEaFJTa2hXZFcwd2JYVkdlbmxXUlhsRVFWWUtRbWRPVmtoU1JVVkVha0ZOWjJkd2NtUlhTbXhqYlRWc1pFZFdlazFCTUVkRFUzRkhVMGxpTTBSUlJVSkRkMVZCUVRSSlFrRlJRMUZhY0Uxa1JreFhOQXBpVVUwNVNFaDRRMU5qWVdveFNWaHVkRU5uTVdaaU5WVkZjQ3RpWmtsRUsxQlBaRzgxYmtoUmEwVnpVbVpsZEVWYVN6Um9VWE5LVVdSQ2VGaFZkRWx6Q2paeE5sbHpNVXg2ZW5ReGJ6UmtTbmxoTURCSldFWlJOamRQWjFaelFrWXlkMFZrTmtwaGFuTXpjaTlLVEhGVE1rd3JVMHhWUXpWSlNUaGxVMk40TjJJS2NuRXlhRlptTDBwRGJ5OUhaR1ptV2poMFpFMVFSVFJzUzFObldFRklRalIxTUdKdloyOVNjV1p5TW05T1RVRmhSSEJKWVRCWVNGTXZkREZtV0VsS01BcFZZM2hFYWt4RlpWVnllR0ZMT0hKM1UxTmxkelpVZW5WeVNVaDRWRFJIT0d0c2NrSndUSEZzVFcxNFdrNWllR0puVTNvNWNYQlNiR1ZGYW5wWWQzRkNDbFpRZVhwTVIxWkZhekJOZVVwYVUxazRaRlZvWlVFcmFuVjNObkJ2U1RoVFVXWnhNR3hrUjFWRGRWTjVVazh4YmtFNVEzQkVhWEUyYzFaYU9EWllkMWNLV0ZCTWVrWlVWV1p6UkRBeENpMHRMUzB0UlU1RUlFTkZVbFJKUmtsRFFWUkZMUzB0TFMwSyJ9fQ==
+  name: Y2x1c3Rlci10YXJnZXQtczE=
+  namespaces: ZGVtbyx0Zi1kZW1vLGxhYi1kZW1v
+  server: aHR0cHM6Ly90YXJnZXQtczEtY29udHJvbC1wbGFuZTo2NDQz
+  shard: MA==
+kind: Secret
+metadata:
+  annotations:
+    argocd.argoproj.io/shard: '0'
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"v1","data":{"config":"eyJiZWFyZXJUb2tlbiI6ImV5SmhiR2NpT2lKU1V6STFOaUlzSW10cFpDSTZJbVZqUTBKVlJXUTJkRTV3VkVFMlYxaFdkRFJJWW5KYWExVldNbEZrVVdGV1RISnlSSFEwYlhGVU9GVWlmUS5leUpwYzNNaU9pSnJkV0psY201bGRHVnpMM05sY25acFkyVmhZMk52ZFc1MElpd2lhM1ZpWlhKdVpYUmxjeTVwYnk5elpYSjJhV05sWVdOamIzVnVkQzl1WVcxbGMzQmhZMlVpT2lKaGNtZHZZMlFpTENKcmRXSmxjbTVsZEdWekxtbHZMM05sY25acFkyVmhZMk52ZFc1MEwzTmxZM0psZEM1dVlXMWxJam9pWVhKbmIyTmtMV05qTFdwM2RDSXNJbXQxWW1WeWJtVjBaWE11YVc4dmMyVnlkbWxqWldGalkyOTFiblF2YzJWeWRtbGpaUzFoWTJOdmRXNTBMbTVoYldVaU9pSmhjbWR2WTJRdFlYQndiR2xqWVhScGIyNHRZMjl1ZEhKdmJHeGxjaUlzSW10MVltVnlibVYwWlhNdWFXOHZjMlZ5ZG1salpXRmpZMjkxYm5RdmMyVnlkbWxqWlMxaFkyTnZkVzUwTG5WcFpDSTZJamN3T0dZM1lUZ3lMVEkxWlRJdE5HRXlZeTA1TUdNMkxUQXlOMlV4TTJFMFl6UTFOU0lzSW5OMVlpSTZJbk41YzNSbGJUcHpaWEoyYVdObFlXTmpiM1Z1ZERwaGNtZHZZMlE2WVhKbmIyTmtMV0Z3Y0d4cFkyRjBhVzl1TFdOdmJuUnliMnhzWlhJaWZRLlBXMzhuZ0IyVXgzVGpvREZPNTg5NmMyblRyaDdiZFJZZy1Qak9zYzZWQS1IeDIxWlhlVTFPel81ZEFCN0xpcHJ4TnN3Y3ZtNkw1aWd6YVpDUzFjMm5rOGdZeGZZZm5zbnhlRE1FVG9tdC05bmRjY18tcXpGdE41ZlU4aTlURmpzUmlUTGM5NHlTSUxJa2t2akVvMjVoUGhtOHJrYVlfR2JxQVF4UUc4LWs1TTlia3Vhd1RoYnBlbjF4YUZYNllFNkJQWXdoSmcwSDFnRkxCMFB6NkNFWFlVbnRtRVVEUEVYSEFSV0txc25HckhGLVF1R2Q2cEdhaE5iWjk0RlR5QUQ5VjJLXzF2S3V6U1pDQ3FqZU45NUY2OFg0NTZ1X2VuTTd3RkFBSjFONFo4SEFjYVBLZDRqUy03ZXhlYXFKT2VxUy1ETVFQRkhfeFFyU2FYMHlXS2pfZyIsInRsc0NsaWVudENvbmZpZyI6eyJpbnNlY3VyZSI6ZmFsc2UsInNlcnZlck5hbWUiOiJ0YXJnZXQtczEtY29udHJvbC1wbGFuZSIsImNhRGF0YSI6IkxTMHRMUzFDUlVkSlRpQkRSVkpVU1VaSlEwRlVSUzB0TFMwdENrMUpTVVJDVkVORFFXVXlaMEYzU1VKQlowbEpaV0p0YTJ0alNIbDROVVYzUkZGWlNrdHZXa2xvZG1OT1FWRkZURUpSUVhkR1ZFVlVUVUpGUjBFeFZVVUtRWGhOUzJFelZtbGFXRXAxV2xoU2JHTjZRV1ZHZHpCNVRtcEZlVTFFUlhoT2FrRXpUV3BhWVVaM01IcE9ha1Y0VFdwbmVFNXFSWGxOYWxwaFRVSlZlQXBGZWtGU1FtZE9Wa0pCVFZSRGJYUXhXVzFXZVdKdFZqQmFXRTEzWjJkRmFVMUJNRWREVTNGSFUwbGlNMFJSUlVKQlVWVkJRVFJKUWtSM1FYZG5aMFZMQ2tGdlNVSkJVVVJIWWpodGF6WkdkbEEwT0RVMmNEa3haM0ozUWtkcVJHaEpaMFZLZWtSck4zUXpObkZqZWk4NVZVOUVRVXhDVkZaUWVUbG1RMUJ6Y1U4S2EwbzFXREowSzBsbFRISTBTakY1ZERJeFZEZ3dlSHBJU1d0TFVqZFFaVTk1UTNac1NsSjRabG8yT1VSeFdFZE9Na1o0VlRoRWJISlplblZZYTJOWFdRcDNRVTVMYUZJeVZqVk1laTlzYzFsSlZrSk9iME5RTDFFeVlVZElPREpoTm5jeE5GZzRUUzkxVFhkaU9HZFdWbTVQTHlzMk5IY3JXRkY0WTJaQ1R5dDRDazlLVXpsek5WazFjR0ZsTlZkdGJ6QkxXVlZITm5kNU16TnpSRTQ1YVZaMVEySlJXUzlWTVhkUlMyNW9hakYwVEZoMWF6WmhUamw1WTFkNVFWbDVSbWdLU25kelExcFlWeXRNVTBOSU1XOXlZbTAwV21kWFdsTlFjMkYyYUZSWVYyaHNTVXd2ZEhneVZqWmFaeXRyUjNCaFJ6WjRaek5FUzJSbVZtbHhObTh4V0Fwalkyb3laMVZxVjNCRU5tOTRla1ZCU21ORGJtMDRXbkpGUlVFMVFXZE5Ra0ZCUjJwWFZFSllUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVU53UkVGUUNrSm5UbFpJVWsxQ1FXWTRSVUpVUVVSQlVVZ3ZUVUl3UjBFeFZXUkVaMUZYUWtKVWNHUm1TWFpLSzFKWFpEaFJTa2hXZFcwd2JYVkdlbmxXUlhsRVFWWUtRbWRPVmtoU1JVVkVha0ZOWjJkd2NtUlhTbXhqYlRWc1pFZFdlazFCTUVkRFUzRkhVMGxpTTBSUlJVSkRkMVZCUVRSSlFrRlJRMUZhY0Uxa1JreFhOQXBpVVUwNVNFaDRRMU5qWVdveFNWaHVkRU5uTVdaaU5WVkZjQ3RpWmtsRUsxQlBaRzgxYmtoUmEwVnpVbVpsZEVWYVN6Um9VWE5LVVdSQ2VGaFZkRWx6Q2paeE5sbHpNVXg2ZW5ReGJ6UmtTbmxoTURCSldFWlJOamRQWjFaelFrWXlkMFZrTmtwaGFuTXpjaTlLVEhGVE1rd3JVMHhWUXpWSlNUaGxVMk40TjJJS2NuRXlhRlptTDBwRGJ5OUhaR1ptV2poMFpFMVFSVFJzUzFObldFRklRalIxTUdKdloyOVNjV1p5TW05T1RVRmhSSEJKWVRCWVNGTXZkREZtV0VsS01BcFZZM2hFYWt4RlpWVnllR0ZMT0hKM1UxTmxkelpVZW5WeVNVaDRWRFJIT0d0c2NrSndUSEZzVFcxNFdrNWllR0puVTNvNWNYQlNiR1ZGYW5wWWQzRkNDbFpRZVhwTVIxWkZhekJOZVVwYVUxazRaRlZvWlVFcmFuVjNObkJ2U1RoVFVXWnhNR3hrUjFWRGRWTjVVazh4YmtFNVEzQkVhWEUyYzFaYU9EWllkMWNLV0ZCTWVrWlVWV1p6UkRBeENpMHRMUzB0UlU1RUlFTkZVbFJKUmtsRFFWUkZMUzB0TFMwSyJ9fQ==","name":"Y2x1c3Rlci10YXJnZXQtczE=","namespaces":"ZGVtbyx0Zi1kZW1vLGxhYi1kZW1v","server":"aHR0cHM6Ly90YXJnZXQtczEtY29udHJvbC1wbGFuZTo2NDQz","shard":"MA=="},"kind":"Secret","metadata":{"annotations":{"managed-by":"argocd.argoproj.io"},"labels":{"argocd.argoproj.io/secret-type":"cluster","argocd.argoproj.io/shard":"1","lab":"true","lab/env":"lab","lab/site":"3878717338"},"name":"cluster-target-s1-control-plane-3878717338","namespace":"argocd"},"type":"Opaque"}
+
+      '
+    managed-by: argocd.argoproj.io
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+    argocd.argoproj.io/shard: '1'
+    lab: 'true'
+    lab/env: lab
+    lab/site: '3878717338'
+  name: cluster-target-s1-control-plane-3878717338
+  namespace: argocd
+type: Opaque
+---
+apiVersion: v1
+data:
+  config: eyJiZWFyZXJUb2tlbiI6ImV5SmhiR2NpT2lKU1V6STFOaUlzSW10cFpDSTZJak5vUWpBeVVtWnVlRkp6WWxKVldGUkRPVkpOZDBOM2NVWjROelV6Y0ZoTFZFVlVVbTFpTW5abGNrVWlmUS5leUpwYzNNaU9pSnJkV0psY201bGRHVnpMM05sY25acFkyVmhZMk52ZFc1MElpd2lhM1ZpWlhKdVpYUmxjeTVwYnk5elpYSjJhV05sWVdOamIzVnVkQzl1WVcxbGMzQmhZMlVpT2lKaGNtZHZZMlFpTENKcmRXSmxjbTVsZEdWekxtbHZMM05sY25acFkyVmhZMk52ZFc1MEwzTmxZM0psZEM1dVlXMWxJam9pWVhKbmIyTmtMV05qTFdwM2RDSXNJbXQxWW1WeWJtVjBaWE11YVc4dmMyVnlkbWxqWldGalkyOTFiblF2YzJWeWRtbGpaUzFoWTJOdmRXNTBMbTVoYldVaU9pSmhjbWR2WTJRdFlYQndiR2xqWVhScGIyNHRZMjl1ZEhKdmJHeGxjaUlzSW10MVltVnlibVYwWlhNdWFXOHZjMlZ5ZG1salpXRmpZMjkxYm5RdmMyVnlkbWxqWlMxaFkyTnZkVzUwTG5WcFpDSTZJalU0TXpKbU9UVXlMVFUwT0dFdE5EVmtOQzA0TmpVNUxUbGpPVEUyWkdaa01EbGhOeUlzSW5OMVlpSTZJbk41YzNSbGJUcHpaWEoyYVdObFlXTmpiM1Z1ZERwaGNtZHZZMlE2WVhKbmIyTmtMV0Z3Y0d4cFkyRjBhVzl1TFdOdmJuUnliMnhzWlhJaWZRLm8ybHU3V0NlMWhfNmtUQTVWZEJXUkhQNzBzRXpMYkZ4RTQ4LXVXTkNOVWw2TUNoMC15Nk1mamU1c3lZOWlrSGN4VWlTTVpEbTIwRmY2d3ptSGpuek5YU2pzQ1BhLUkyY1pwNURZbHZSOVlMRGMweWl2ejhqUEdRSU1mZzN2T1RudWczV1k1TmhVbUxHLVRQTUNoQkNNYXRITGFnUmRBcmN5dzVSalBONk9UeWxOcDhUZy1EYVpFdzdjRHFheW5DVFpfZVBXNW85QlIyYTcxaUZma2FGTHI1UXpteGwzaXV1WHpHZXA5cmY4bWFHS1pJNGRTZE5ocjlJR1FTZ2dHOGcyel9pVVZDYXI0SXVtaC1Wc2VzWC1IYzZmcW9zOC1vOHNIWFJDN00zRGp4aGpSN3pKb2JCejhOa1A5RmxMQnM0QjdTdnBHaUVCNVJCZE1vMmRQVGhMdyIsInRsc0NsaWVudENvbmZpZyI6eyJpbnNlY3VyZSI6ZmFsc2UsInNlcnZlck5hbWUiOiJ0YXJnZXQtczMtY29udHJvbC1wbGFuZSIsImNhRGF0YSI6IkxTMHRMUzFDUlVkSlRpQkRSVkpVU1VaSlEwRlVSUzB0TFMwdENrMUpTVVJDVkVORFFXVXlaMEYzU1VKQlowbEpTMUJQUzNWWlVsUTFRVkYzUkZGWlNrdHZXa2xvZG1OT1FWRkZURUpSUVhkR1ZFVlVUVUpGUjBFeFZVVUtRWGhOUzJFelZtbGFXRXAxV2xoU2JHTjZRV1ZHZHpCNVRtcEZlVTFFUlhoT2FrRXlUa1JzWVVaM01IcE9ha1Y0VFdwbmVFNXFSWGhPUkd4aFRVSlZlQXBGZWtGU1FtZE9Wa0pCVFZSRGJYUXhXVzFXZVdKdFZqQmFXRTEzWjJkRmFVMUJNRWREVTNGSFUwbGlNMFJSUlVKQlVWVkJRVFJKUWtSM1FYZG5aMFZMQ2tGdlNVSkJVVU4xYVV4b1IzSktURXBTYVVoM2JEWjJjaXMwU0dwVVQxTnBkVFk1WTBOd01WUmFjVzFZYjBSRGNFeFpSakJDY0dOYWVuaGhRWGd6Um5NS2FYZHliVk5VUVcxaWREZG1XSHBtVWxBeVVrc3ZRbXhMYmpWUVYyRndTR1YzUkRSQlkwNTJiM2RFZFhNelNHOUlRMkZKVDJ4V2FYWnNPRVJxUjNseVJ3cE1VamRKVjJONlpsRlVNVGhNVFhvNVIybzFPVXBqZG0xc05FNURXVGs0WTA5TWVuRTJWRWd4TmxKR2FuaHRlRlozTDBWbWFsWXlURkZXYkdvelJXNXBDazVrYW05V01sQmxXbWhFY1dad2VHVjNORmQ0TTJWeGVqQlNMMXA1TUhGQlIwRmtja1ZhTDNwNFVuaElOR3gzTjNSQmJsWnViR2hRV0dGVFJYbzFlR2tLWTJsNFEyODRRMVpIWmxGS1pVMUJhVmxMYVM5eGNWbGxkazlCVGtWUVRFTk9iRVZWTTB0Q1NtNWhaek0yUm0xbVFuWm5LM1JaVkhKcFlreEZVMFpEWndvcmFIWkhRa1U1ZFVJMVdsTkxVa012VVN0dFNqRk9iRFEwZDNKdVFXZE5Ra0ZCUjJwWFZFSllUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVU53UkVGUUNrSm5UbFpJVWsxQ1FXWTRSVUpVUVVSQlVVZ3ZUVUl3UjBFeFZXUkVaMUZYUWtKUlVFRkRVbGxUY1ZKblNFcExjRzluVldVMFlrSXJkM054VmxScVFWWUtRbWRPVmtoU1JVVkVha0ZOWjJkd2NtUlhTbXhqYlRWc1pFZFdlazFCTUVkRFUzRkhVMGxpTTBSUlJVSkRkMVZCUVRSSlFrRlJRVWhyTVV0aU1VbzRiQW92Y25ONmQweDVVbTh3ZG0wemN5OWpTbHB4V2pGR1MzWjNhams0VUZWQ2VEVmtiWFpJUTI1WVdXMUpNWHBwYURZMU16bHBNMncyV1ZKS2QzTlBUQzlZQ2xSbmRFTTBjblZzV0VvMlprTXhXVGhIVVdsNWJWTkNjRmhRZUhWbGVVcDNjVkpSTlhFNU4xVlVOV0ZXTkVsVWNVRmtSSEpTVWxGcU5tZEhUWEpaUTA0S2FFeFNkbU5vTjBOa01FTkljRzV3YTNab1lUTTNRV3BSU0ZwMVJGSjZSMDR4UmpWRk9TdFpjblpoY1ZWQmMxb3JiWFp5VjBKS2JtTnlTRGRJWTFsNGVRcG1SR3cyVW1RNGJYQXZhR04zZGt0V2Fqa3pObmt2V25vdlVVNUdVR05wZEdWNmNXaERUVXBOWldGU1FtMWhLMVpzUkU1Q1pEazRiVkZQVXpnNU9FMUtDblFyVWpKV1RUTlFhbEphVUZkdlNGWmpTamRIUmpOS05HSk9VVnB0VFRCdVNHeDZPVVF4UTFnMGRsQXpXV3AwY25saFdHTmlhMFkyU21acVZFSkJaVGNLYkhsd1QybFhkVk15YTBabkNpMHRMUzB0UlU1RUlFTkZVbFJKUmtsRFFWUkZMUzB0TFMwSyJ9fQ==
+  name: Y2x1c3Rlci10YXJnZXQtczM=
+  namespaces: ZGVtbyx0Zi1kZW1vLGxhYi1kZW1v
+  server: aHR0cHM6Ly90YXJnZXQtczMtY29udHJvbC1wbGFuZTo2NDQz
+  shard: MQ==
+kind: Secret
+metadata:
+  annotations:
+    argocd.argoproj.io/shard: '0'
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"v1","data":{"config":"eyJiZWFyZXJUb2tlbiI6ImV5SmhiR2NpT2lKU1V6STFOaUlzSW10cFpDSTZJak5vUWpBeVVtWnVlRkp6WWxKVldGUkRPVkpOZDBOM2NVWjROelV6Y0ZoTFZFVlVVbTFpTW5abGNrVWlmUS5leUpwYzNNaU9pSnJkV0psY201bGRHVnpMM05sY25acFkyVmhZMk52ZFc1MElpd2lhM1ZpWlhKdVpYUmxjeTVwYnk5elpYSjJhV05sWVdOamIzVnVkQzl1WVcxbGMzQmhZMlVpT2lKaGNtZHZZMlFpTENKcmRXSmxjbTVsZEdWekxtbHZMM05sY25acFkyVmhZMk52ZFc1MEwzTmxZM0psZEM1dVlXMWxJam9pWVhKbmIyTmtMV05qTFdwM2RDSXNJbXQxWW1WeWJtVjBaWE11YVc4dmMyVnlkbWxqWldGalkyOTFiblF2YzJWeWRtbGpaUzFoWTJOdmRXNTBMbTVoYldVaU9pSmhjbWR2WTJRdFlYQndiR2xqWVhScGIyNHRZMjl1ZEhKdmJHeGxjaUlzSW10MVltVnlibVYwWlhNdWFXOHZjMlZ5ZG1salpXRmpZMjkxYm5RdmMyVnlkbWxqWlMxaFkyTnZkVzUwTG5WcFpDSTZJalU0TXpKbU9UVXlMVFUwT0dFdE5EVmtOQzA0TmpVNUxUbGpPVEUyWkdaa01EbGhOeUlzSW5OMVlpSTZJbk41YzNSbGJUcHpaWEoyYVdObFlXTmpiM1Z1ZERwaGNtZHZZMlE2WVhKbmIyTmtMV0Z3Y0d4cFkyRjBhVzl1TFdOdmJuUnliMnhzWlhJaWZRLm8ybHU3V0NlMWhfNmtUQTVWZEJXUkhQNzBzRXpMYkZ4RTQ4LXVXTkNOVWw2TUNoMC15Nk1mamU1c3lZOWlrSGN4VWlTTVpEbTIwRmY2d3ptSGpuek5YU2pzQ1BhLUkyY1pwNURZbHZSOVlMRGMweWl2ejhqUEdRSU1mZzN2T1RudWczV1k1TmhVbUxHLVRQTUNoQkNNYXRITGFnUmRBcmN5dzVSalBONk9UeWxOcDhUZy1EYVpFdzdjRHFheW5DVFpfZVBXNW85QlIyYTcxaUZma2FGTHI1UXpteGwzaXV1WHpHZXA5cmY4bWFHS1pJNGRTZE5ocjlJR1FTZ2dHOGcyel9pVVZDYXI0SXVtaC1Wc2VzWC1IYzZmcW9zOC1vOHNIWFJDN00zRGp4aGpSN3pKb2JCejhOa1A5RmxMQnM0QjdTdnBHaUVCNVJCZE1vMmRQVGhMdyIsInRsc0NsaWVudENvbmZpZyI6eyJpbnNlY3VyZSI6ZmFsc2UsInNlcnZlck5hbWUiOiJ0YXJnZXQtczMtY29udHJvbC1wbGFuZSIsImNhRGF0YSI6IkxTMHRMUzFDUlVkSlRpQkRSVkpVU1VaSlEwRlVSUzB0TFMwdENrMUpTVVJDVkVORFFXVXlaMEYzU1VKQlowbEpTMUJQUzNWWlVsUTFRVkYzUkZGWlNrdHZXa2xvZG1OT1FWRkZURUpSUVhkR1ZFVlVUVUpGUjBFeFZVVUtRWGhOUzJFelZtbGFXRXAxV2xoU2JHTjZRV1ZHZHpCNVRtcEZlVTFFUlhoT2FrRXlUa1JzWVVaM01IcE9ha1Y0VFdwbmVFNXFSWGhPUkd4aFRVSlZlQXBGZWtGU1FtZE9Wa0pCVFZSRGJYUXhXVzFXZVdKdFZqQmFXRTEzWjJkRmFVMUJNRWREVTNGSFUwbGlNMFJSUlVKQlVWVkJRVFJKUWtSM1FYZG5aMFZMQ2tGdlNVSkJVVU4xYVV4b1IzSktURXBTYVVoM2JEWjJjaXMwU0dwVVQxTnBkVFk1WTBOd01WUmFjVzFZYjBSRGNFeFpSakJDY0dOYWVuaGhRWGd6Um5NS2FYZHliVk5VUVcxaWREZG1XSHBtVWxBeVVrc3ZRbXhMYmpWUVYyRndTR1YzUkRSQlkwNTJiM2RFZFhNelNHOUlRMkZKVDJ4V2FYWnNPRVJxUjNseVJ3cE1VamRKVjJONlpsRlVNVGhNVFhvNVIybzFPVXBqZG0xc05FNURXVGs0WTA5TWVuRTJWRWd4TmxKR2FuaHRlRlozTDBWbWFsWXlURkZXYkdvelJXNXBDazVrYW05V01sQmxXbWhFY1dad2VHVjNORmQ0TTJWeGVqQlNMMXA1TUhGQlIwRmtja1ZhTDNwNFVuaElOR3gzTjNSQmJsWnViR2hRV0dGVFJYbzFlR2tLWTJsNFEyODRRMVpIWmxGS1pVMUJhVmxMYVM5eGNWbGxkazlCVGtWUVRFTk9iRVZWTTB0Q1NtNWhaek0yUm0xbVFuWm5LM1JaVkhKcFlreEZVMFpEWndvcmFIWkhRa1U1ZFVJMVdsTkxVa012VVN0dFNqRk9iRFEwZDNKdVFXZE5Ra0ZCUjJwWFZFSllUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVU53UkVGUUNrSm5UbFpJVWsxQ1FXWTRSVUpVUVVSQlVVZ3ZUVUl3UjBFeFZXUkVaMUZYUWtKUlVFRkRVbGxUY1ZKblNFcExjRzluVldVMFlrSXJkM054VmxScVFWWUtRbWRPVmtoU1JVVkVha0ZOWjJkd2NtUlhTbXhqYlRWc1pFZFdlazFCTUVkRFUzRkhVMGxpTTBSUlJVSkRkMVZCUVRSSlFrRlJRVWhyTVV0aU1VbzRiQW92Y25ONmQweDVVbTh3ZG0wemN5OWpTbHB4V2pGR1MzWjNhams0VUZWQ2VEVmtiWFpJUTI1WVdXMUpNWHBwYURZMU16bHBNMncyV1ZKS2QzTlBUQzlZQ2xSbmRFTTBjblZzV0VvMlprTXhXVGhIVVdsNWJWTkNjRmhRZUhWbGVVcDNjVkpSTlhFNU4xVlVOV0ZXTkVsVWNVRmtSSEpTVWxGcU5tZEhUWEpaUTA0S2FFeFNkbU5vTjBOa01FTkljRzV3YTNab1lUTTNRV3BSU0ZwMVJGSjZSMDR4UmpWRk9TdFpjblpoY1ZWQmMxb3JiWFp5VjBKS2JtTnlTRGRJWTFsNGVRcG1SR3cyVW1RNGJYQXZhR04zZGt0V2Fqa3pObmt2V25vdlVVNUdVR05wZEdWNmNXaERUVXBOWldGU1FtMWhLMVpzUkU1Q1pEazRiVkZQVXpnNU9FMUtDblFyVWpKV1RUTlFhbEphVUZkdlNGWmpTamRIUmpOS05HSk9VVnB0VFRCdVNHeDZPVVF4UTFnMGRsQXpXV3AwY25saFdHTmlhMFkyU21acVZFSkJaVGNLYkhsd1QybFhkVk15YTBabkNpMHRMUzB0UlU1RUlFTkZVbFJKUmtsRFFWUkZMUzB0TFMwSyJ9fQ==","name":"Y2x1c3Rlci10YXJnZXQtczM=","namespaces":"ZGVtbyx0Zi1kZW1vLGxhYi1kZW1v","server":"aHR0cHM6Ly90YXJnZXQtczMtY29udHJvbC1wbGFuZTo2NDQz","shard":"MQ=="},"kind":"Secret","metadata":{"annotations":{"managed-by":"argocd.argoproj.io"},"labels":{"argocd.argoproj.io/secret-type":"cluster","argocd.argoproj.io/shard":"1","lab":"true","lab/env":"lab","lab/site":"3307752756"},"name":"cluster-target-s3-control-plane-3307752756","namespace":"argocd"},"type":"Opaque"}
+
+      '
+    managed-by: argocd.argoproj.io
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+    argocd.argoproj.io/shard: '1'
+    lab: 'true'
+    lab/env: lab
+    lab/site: '3307752756'
+  name: cluster-target-s3-control-plane-3307752756
+  namespace: argocd
+type: Opaque
+---
+apiVersion: v1
+data:
+  accounts.argocd-config: login,apiKey
+  accounts.argocd-config.enabled: 'true'
+  accounts.argocd-enroller: login,apiKey
+  accounts.argocd-enroller.enabled: 'true'
+  accounts.argocd-forge: login,apiKey
+  accounts.argocd-forge.enabled: 'true'
+  accounts.argocd-readonly: login,apiKey
+  admin.enabled: 'false'
+  application.instanceLabelKey: argocd.argoproj.io/instance
+  application.sync.impersonation.enabled: 'false'
+  exec.enabled: 'true'
+  resource.customizations.ignoreResourceUpdates.ConfigMap: "jqPathExpressions:\n \
+    \ # Ignore the cluster-autoscaler status\n  - '.metadata.annotations.\"cluster-autoscaler.kubernetes.io/last-updated\"\
+    '\n  # Ignore the annotation of the legacy Leases election\n  - '.metadata.annotations.\"\
+    control-plane.alpha.kubernetes.io/leader\"'\n"
+  resource.customizations.ignoreResourceUpdates.Endpoints: "jsonPointers:\n  - /metadata\n\
+    \  - /subsets\n"
+  resource.customizations.ignoreResourceUpdates.all: "jsonPointers:\n  - /status\n"
+  resource.customizations.ignoreResourceUpdates.apps_ReplicaSet: "jqPathExpressions:\n\
+    \  - '.metadata.annotations.\"deployment.kubernetes.io/desired-replicas\"'\n \
+    \ - '.metadata.annotations.\"deployment.kubernetes.io/max-replicas\"'\n  - '.metadata.annotations.\"\
+    rollout.argoproj.io/desired-replicas\"'\n"
+  resource.customizations.ignoreResourceUpdates.argoproj.io_Application: "jqPathExpressions:\n\
+    \  - '.metadata.annotations.\"notified.notifications.argoproj.io\"'\n  - '.metadata.annotations.\"\
+    argocd.argoproj.io/refresh\"'\n  - '.metadata.annotations.\"argocd.argoproj.io/hydrate\"\
+    '\n  - '.operation'\n"
+  resource.customizations.ignoreResourceUpdates.argoproj.io_Rollout: "jqPathExpressions:\n\
+    \  - '.metadata.annotations.\"notified.notifications.argoproj.io\"'\n"
+  resource.customizations.ignoreResourceUpdates.autoscaling_HorizontalPodAutoscaler: "jqPathExpressions:\n\
+    \  - '.metadata.annotations.\"autoscaling.alpha.kubernetes.io/behavior\"'\n  -\
+    \ '.metadata.annotations.\"autoscaling.alpha.kubernetes.io/conditions\"'\n  -\
+    \ '.metadata.annotations.\"autoscaling.alpha.kubernetes.io/metrics\"'\n  - '.metadata.annotations.\"\
+    autoscaling.alpha.kubernetes.io/current-metrics\"'\n"
+  resource.customizations.ignoreResourceUpdates.discovery.k8s.io_EndpointSlice: "jsonPointers:\n\
+    \  - /metadata\n  - /endpoints\n  - /ports\n"
+  resource.exclusions: "### Network resources created by the Kubernetes control plane\
+    \ and excluded to reduce the number of watched events and UI clutter\n- apiGroups:\n\
+    \  - ''\n  - discovery.k8s.io\n  kinds:\n  - Endpoints\n  - EndpointSlice\n###\
+    \ Internal Kubernetes resources excluded reduce the number of watched events\n\
+    - apiGroups:\n  - coordination.k8s.io\n  kinds:\n  - Lease\n### Internal Kubernetes\
+    \ Authz/Authn resources excluded reduce the number of watched events\n- apiGroups:\n\
+    \  - authentication.k8s.io\n  - authorization.k8s.io\n  kinds:\n  - SelfSubjectReview\n\
+    \  - TokenReview\n  - LocalSubjectAccessReview\n  - SelfSubjectAccessReview\n\
+    \  - SelfSubjectRulesReview\n  - SubjectAccessReview\n### Intermediate Certificate\
+    \ Request excluded reduce the number of watched events\n- apiGroups:\n  - certificates.k8s.io\n\
+    \  kinds:\n  - CertificateSigningRequest\n- apiGroups:\n  - cert-manager.io\n\
+    \  kinds:\n  - CertificateRequest\n### Cilium internal resources excluded reduce\
+    \ the number of watched events and UI Clutter\n- apiGroups:\n  - cilium.io\n \
+    \ kinds:\n  - CiliumIdentity\n  - CiliumEndpoint\n  - CiliumEndpointSlice\n###\
+    \ Kyverno intermediate and reporting resources excluded reduce the number of watched\
+    \ events and improve performance\n- apiGroups:\n  - kyverno.io\n  - reports.kyverno.io\n\
+    \  - wgpolicyk8s.io\n  kinds:\n  - PolicyReport\n  - ClusterPolicyReport\n  -\
+    \ EphemeralReport\n  - ClusterEphemeralReport\n  - AdmissionReport\n  - ClusterAdmissionReport\n\
+    \  - BackgroundScanReport\n  - ClusterBackgroundScanReport\n  - UpdateRequest\n"
+  statusbadge.enabled: 'false'
+  timeout.hard.reconciliation: 0s
+  timeout.reconciliation: 120s
+  timeout.reconciliation.jitter: 60s
+  url: https://argocd-site1.lab.dev
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+---
+apiVersion: v1
+data:
+  applicationset.controller.parallelism.limit: '10'
+  applicationset.webhook.parallelism.limit: '10'
+  applicationsetcontroller.enable.leader.election: 'false'
+  applicationsetcontroller.log.format: text
+  applicationsetcontroller.log.level: info
+  commitserver.log.format: text
+  commitserver.log.level: info
+  controller.log.format: text
+  controller.log.level: info
+  controller.operation.processors: '50'
+  controller.status.processors: '20'
+  dexserver.log.format: text
+  dexserver.log.level: info
+  notificationscontroller.log.format: text
+  notificationscontroller.log.level: info
+  redis.server: argocd-redis:6379
+  repo.server: argocd-repo-server:8081
+  reposerver.log.format: text
+  reposerver.log.level: info
+  reposerver.parallelism.limit: '10'
+  server.dex.server: https://argocd-dex-server:5556
+  server.dex.server.strict.tls: 'false'
+  server.log.format: text
+  server.log.level: info
+  server.repo.server.strict.tls: 'false'
+  server.webhook.parallelism.limit: '10'
+  timeout.reconciliation: 120s
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+---
+apiVersion: v1
+data:
+  policy.csv: 'p, role:org-admin, applications, *, */*, allow
+
+    p, role:org-admin, appprojects, *, *, allow
+
+    p, role:org-admin, clusters, get, *, allow
+
+    p, role:org-admin, repositories, *, *, allow
+
+    p, role:org-admin, applicationsets, *, *, allow
+
+    p, role:org-admin, projects, *, *, allow
+
+    p, role:org-admin, clusters, *, *, allow
+
+    p, role:org-admin, accounts, get, *, allow
+
+    p, role:org-admin, accounts, update, *, allow
+
+    p, role:readonly, applications, get, */*, allow
+
+    p, role:readonly, appprojects, get, *, allow
+
+    p, role:readonly, logs, get, *, allow
+
+    g, argocd-config, role:org-admin
+
+    g, argocd-enroller, role:org-admin
+
+    g, argocd-forge, role:org-admin
+
+    g, argocd-readonly, role:readonly
+
+    '
+  policy.default: role:readonly
+  policy.matchMode: glob
+  scopes: '[groups]'
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd

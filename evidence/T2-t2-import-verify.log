@@ -1,0 +1,19 @@
+== apps on kind-site3 after import ==
+app-hook Synced 
+app-manual Synced 
+cluster-target-s1-podinfo OutOfSync 
+cluster-target-s3-podinfo OutOfSync 
+labset-labels-cluster-target-s1 Synced 
+labset-labels-cluster-target-s3 Synced 
+labset-unsafe-cluster-target-s1 Synced 
+labset-unsafe-cluster-target-s3 Synced 
+tf-podinfo Synced 
+
+== appsets ==
+appset-labels   75s
+appset-unsafe   75s
+lab-demo-apps   75s
+== controllers passive ==
+== argocd-cm url ==
+https://argocd-site1.lab.dev
+== repos secret backends (should be gitea, not port-fwd) ==

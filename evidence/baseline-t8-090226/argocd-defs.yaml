@@ -1,0 +1,1499 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"app-hook","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"project":"default","source":{"path":"apps-hook","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 66
+    name: app-hook
+    namespace: argocd
+    resourceVersion: "90614"
+    uid: 56b5b206-ac65-4643-8c8e-8105459044f8
+  spec:
+    destination:
+      name: cluster-target-s1
+      namespace: lab-demo
+    project: default
+    source:
+      path: apps-hook
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T08:41:29Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T09:08:30Z"
+      deployedAt: "2026-12-02T09:08:33Z"
+      id: 0
+      initiatedBy:
+        username: argocd-config
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      source:
+        path: apps-hook
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T09:08:33Z"
+      message: successfully synced (no more tasks)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: 5148c8356dadde41423710a95fc7b28ecb681499
+          source:
+            path: apps-hook
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+      phase: Succeeded
+      startedAt: "2026-12-02T09:08:30Z"
+      syncResult:
+        resources:
+        - group: batch
+          hookPhase: Succeeded
+          hookType: PostSync
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: lab-hook-postsync
+          namespace: lab-demo
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        revision: 5148c8356dadde41423710a95fc7b28ecb681499
+        source:
+          path: apps-hook
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:51:42Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: batch
+      hook: true
+      kind: Job
+      name: lab-hook-postsync
+      namespace: lab-demo
+      requiresPruning: true
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          name: cluster-target-s1
+          namespace: lab-demo
+        source:
+          path: apps-hook
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"app-manual","namespace":"argocd"},"spec":{"destination":{"name":"cluster-target-s1","namespace":"lab-demo"},"project":"default","source":{"path":"apps-manual","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 31
+    name: app-manual
+    namespace: argocd
+    resourceVersion: "90416"
+    uid: 566d4391-9075-4862-b978-2e378d8351ab
+  spec:
+    destination:
+      name: cluster-target-s1
+      namespace: lab-demo
+    project: default
+    source:
+      path: apps-manual
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T08:49:37Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T08:49:34Z"
+      deployedAt: "2026-12-02T08:49:34Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+      source:
+        path: apps-manual
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T08:49:34Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          limit: 5
+        sync:
+          prune: true
+          revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+          source:
+            path: apps-manual
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+      phase: Succeeded
+      startedAt: "2026-12-02T08:49:34Z"
+      syncResult:
+        resources:
+        - group: apps
+          hookPhase: Running
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Deployment
+          message: deployment.apps/lab-manual created
+          name: lab-manual
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+        source:
+          path: apps-manual
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:49:59Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: apps
+      kind: Deployment
+      name: lab-manual
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          name: cluster-target-s1
+          namespace: lab-demo
+        source:
+          path: apps-manual
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/hydrate: normal
+    creationTimestamp: "2026-12-02T00:39:10Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 200
+    name: cluster-target-s1-podinfo
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: lab-demo-apps
+      uid: c55dcac8-ce27-4048-9918-4a7cc25822d8
+    resourceVersion: "90418"
+    uid: f5a73ad4-6ec9-4b1a-bb50-7b00cd7c910b
+  spec:
+    destination:
+      namespace: demo
+      server: https://target-s1-control-plane:6443
+    project: tf-managed
+    revisionHistoryLimit: 10
+    source:
+      path: podinfo
+      repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        allowEmpty: false
+        prune: true
+        selfHeal: false
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T09:49:59Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T09:49:56Z"
+      deployedAt: "2026-12-02T09:49:56Z"
+      id: 0
+      initiatedBy:
+        username: argocd-config
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      source:
+        path: podinfo
+        repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T09:49:56Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+          source:
+            path: podinfo
+            repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+            targetRevision: master
+          syncStrategy:
+            hook: {}
+      phase: Succeeded
+      startedAt: "2026-12-02T09:49:56Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/cluster-target-s1-podinfo created
+          name: cluster-target-s1-podinfo
+          namespace: demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - ghcr.io/stefanprodan/podinfo:6.7.1
+          kind: Deployment
+          message: deployment.apps/cluster-target-s1-podinfo created
+          name: cluster-target-s1-podinfo
+          namespace: demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+        source:
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:49:56Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: cluster-target-s1-podinfo
+      namespace: demo
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: cluster-target-s1-podinfo
+      namespace: demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      images:
+      - ghcr.io/stefanprodan/podinfo:6.7.1
+    sync:
+      comparedTo:
+        destination:
+          namespace: demo
+          server: https://target-s1-control-plane:6443
+        source:
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/hydrate: normal
+    creationTimestamp: "2026-12-02T00:39:10Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 206
+    name: cluster-target-s3-podinfo
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: lab-demo-apps
+      uid: c55dcac8-ce27-4048-9918-4a7cc25822d8
+    resourceVersion: "90455"
+    uid: 5e6e27b0-6587-4dba-8d6d-2fa4abd640d2
+  spec:
+    destination:
+      namespace: demo
+      server: https://target-s3-control-plane:6443
+    project: tf-managed
+    revisionHistoryLimit: 10
+    source:
+      path: podinfo
+      repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        allowEmpty: false
+        prune: true
+        selfHeal: false
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T09:50:05Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T09:49:56Z"
+      deployedAt: "2026-12-02T09:49:57Z"
+      id: 0
+      initiatedBy:
+        username: argocd-config
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      source:
+        path: podinfo
+        repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T09:49:57Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+          source:
+            path: podinfo
+            repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+            targetRevision: master
+          syncStrategy:
+            hook: {}
+      phase: Succeeded
+      startedAt: "2026-12-02T09:49:56Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/cluster-target-s3-podinfo created
+          name: cluster-target-s3-podinfo
+          namespace: demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - ghcr.io/stefanprodan/podinfo:6.7.1
+          kind: Deployment
+          message: deployment.apps/cluster-target-s3-podinfo created
+          name: cluster-target-s3-podinfo
+          namespace: demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+        source:
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:49:57Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: cluster-target-s3-podinfo
+      namespace: demo
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: cluster-target-s3-podinfo
+      namespace: demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      images:
+      - ghcr.io/stefanprodan/podinfo:6.7.1
+    sync:
+      comparedTo:
+        destination:
+          namespace: demo
+          server: https://target-s3-control-plane:6443
+        source:
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 75
+    name: labset-labels-cluster-target-s1
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: appset-labels
+      uid: 17cbe432-1628-4d09-9c83-7bf54a71cf39
+    resourceVersion: "90330"
+    uid: c50547d6-47a0-43ef-9a4a-24095abcb5dd
+  spec:
+    destination:
+      namespace: lab-demo
+      server: https://target-s1-control-plane:6443
+    project: default
+    source:
+      path: apps
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T09:07:41Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T08:49:50Z"
+      deployedAt: "2026-12-02T08:49:50Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T08:59:50Z"
+      deployedAt: "2026-12-02T08:59:50Z"
+      id: 1
+      initiatedBy:
+        automated: true
+      revision: cf4be8643082fe8d9c457938878189c78075538d
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:03:35Z"
+      deployedAt: "2026-12-02T09:03:35Z"
+      id: 2
+      initiatedBy:
+        automated: true
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:04:03Z"
+      deployedAt: "2026-12-02T09:04:03Z"
+      id: 3
+      initiatedBy:
+        username: argocd-config
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:06:32Z"
+      deployedAt: "2026-12-02T09:06:32Z"
+      id: 4
+      initiatedBy:
+        username: argocd-config
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:07:38Z"
+      deployedAt: "2026-12-02T09:07:38Z"
+      id: 5
+      initiatedBy:
+        automated: true
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:07:44Z"
+      deployedAt: "2026-12-02T09:07:44Z"
+      id: 6
+      initiatedBy:
+        username: argocd-config
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T09:07:44Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: 5148c8356dadde41423710a95fc7b28ecb681499
+          source:
+            path: apps
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-02T09:07:44Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/lab-echo unchanged
+          name: lab-echo
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Deployment
+          message: deployment.apps/lab-echo unchanged
+          name: lab-echo
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 5148c8356dadde41423710a95fc7b28ecb681499
+        source:
+          path: apps
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:49:18Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: lab-echo
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: lab-echo
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: lab-demo
+          server: https://target-s1-control-plane:6443
+        source:
+          path: apps
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 71
+    name: labset-labels-cluster-target-s3
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: appset-labels
+      uid: 17cbe432-1628-4d09-9c83-7bf54a71cf39
+    resourceVersion: "90460"
+    uid: bbc7d7a5-d025-40f8-b732-bac8c3bb9435
+  spec:
+    destination:
+      namespace: lab-demo
+      server: https://target-s3-control-plane:6443
+    project: default
+    source:
+      path: apps
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T09:07:48Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T08:50:01Z"
+      deployedAt: "2026-12-02T08:50:01Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:01:56Z"
+      deployedAt: "2026-12-02T09:01:56Z"
+      id: 1
+      initiatedBy:
+        automated: true
+      revision: cf4be8643082fe8d9c457938878189c78075538d
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:04:03Z"
+      deployedAt: "2026-12-02T09:04:03Z"
+      id: 2
+      initiatedBy:
+        automated: true
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:04:11Z"
+      deployedAt: "2026-12-02T09:04:11Z"
+      id: 3
+      initiatedBy:
+        username: argocd-config
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:06:34Z"
+      deployedAt: "2026-12-02T09:06:34Z"
+      id: 4
+      initiatedBy:
+        username: argocd-config
+      revision: 01dae7c47efc9362b38d11d664da3999b7a32fb0
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:07:44Z"
+      deployedAt: "2026-12-02T09:07:44Z"
+      id: 5
+      initiatedBy:
+        automated: true
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    - deployStartedAt: "2026-12-02T09:07:50Z"
+      deployedAt: "2026-12-02T09:07:50Z"
+      id: 6
+      initiatedBy:
+        username: argocd-config
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      source:
+        path: apps
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T09:07:50Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: 5148c8356dadde41423710a95fc7b28ecb681499
+          source:
+            path: apps
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-02T09:07:50Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/lab-echo unchanged
+          name: lab-echo
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Deployment
+          message: deployment.apps/lab-echo unchanged
+          name: lab-echo
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 5148c8356dadde41423710a95fc7b28ecb681499
+        source:
+          path: apps
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:50:09Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: lab-echo
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: lab-echo
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: lab-demo
+          server: https://target-s3-control-plane:6443
+        source:
+          path: apps
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 35
+    name: labset-unsafe-cluster-target-s1
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: appset-unsafe
+      uid: 050120ab-79c5-4679-a154-49ffe4d1263d
+    resourceVersion: "90588"
+    uid: c0db40ca-3fdf-4054-ac2a-f59e00c139bd
+  spec:
+    destination:
+      namespace: lab-demo
+      server: https://target-s1-control-plane:6443
+    project: default
+    source:
+      path: apps-unsafe
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T08:50:29Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T08:50:28Z"
+      deployedAt: "2026-12-02T08:50:28Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+      source:
+        path: apps-unsafe
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T08:50:28Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          limit: 5
+        sync:
+          autoHealAttemptsCount: 1
+          prune: true
+          resources:
+          - group: apps
+            kind: Deployment
+            name: lab-unsafe
+          revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+          source:
+            path: apps-unsafe
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-02T08:50:28Z"
+      syncResult:
+        resources:
+        - group: apps
+          hookPhase: Running
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Deployment
+          message: deployment.apps/lab-unsafe unchanged
+          name: lab-unsafe
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+        source:
+          path: apps-unsafe
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:51:23Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: apps
+      kind: Deployment
+      name: lab-unsafe
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: lab-demo
+          server: https://target-s1-control-plane:6443
+        source:
+          path: apps-unsafe
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 33
+    name: labset-unsafe-cluster-target-s3
+    namespace: argocd
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ApplicationSet
+      name: appset-unsafe
+      uid: 050120ab-79c5-4679-a154-49ffe4d1263d
+    resourceVersion: "90371"
+    uid: 80d80f5a-0e8d-49f6-abf0-56a75323629f
+  spec:
+    destination:
+      namespace: lab-demo
+      server: https://target-s3-control-plane:6443
+    project: default
+    source:
+      path: apps-unsafe
+      repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T08:50:29Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T08:50:28Z"
+      deployedAt: "2026-12-02T08:50:28Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+      source:
+        path: apps-unsafe
+        repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T08:50:28Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          limit: 5
+        sync:
+          autoHealAttemptsCount: 1
+          prune: true
+          resources:
+          - group: apps
+            kind: Deployment
+            name: lab-unsafe
+          revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+          source:
+            path: apps-unsafe
+            repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+            targetRevision: master
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-02T08:50:28Z"
+      syncResult:
+        resources:
+        - group: apps
+          hookPhase: Running
+          images:
+          - quay.io/prometheus/busybox:latest
+          kind: Deployment
+          message: deployment.apps/lab-unsafe unchanged
+          name: lab-unsafe
+          namespace: lab-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 3a08b5ce69c1dec668fa6a146a8d63561a9548a1
+        source:
+          path: apps-unsafe
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:49:46Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: apps
+      kind: Deployment
+      name: lab-unsafe
+      namespace: lab-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - quay.io/prometheus/busybox:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: lab-demo
+          server: https://target-s3-control-plane:6443
+        source:
+          path: apps-unsafe
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+      revision: 5148c8356dadde41423710a95fc7b28ecb681499
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: "2026-12-02T00:39:09Z"
+    generation: 209
+    labels:
+      managed-by: terraform
+    name: tf-podinfo
+    namespace: argocd
+    resourceVersion: "90611"
+    uid: 3327c484-45df-403b-8b4c-ed980615a4a8
+  spec:
+    destination:
+      name: cluster-target-s1
+      namespace: tf-demo
+    project: tf-managed
+    revisionHistoryLimit: 10
+    source:
+      helm:
+        values: |
+          "replicaCount": 1
+      path: podinfo
+      repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+      targetRevision: master
+    syncPolicy:
+      automated:
+        allowEmpty: false
+        prune: true
+        selfHeal: true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-02T01:00:52Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-02T01:00:47Z"
+      deployedAt: "2026-12-02T01:00:47Z"
+      id: 0
+      initiatedBy:
+        username: argocd-config
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      source:
+        helm:
+          values: |
+            "replicaCount": 1
+        path: podinfo
+        repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+        targetRevision: master
+    operationState:
+      finishedAt: "2026-12-02T01:00:47Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          username: argocd-config
+        retry: {}
+        sync:
+          revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+          source:
+            helm:
+              values: |
+                "replicaCount": 1
+            path: podinfo
+            repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+            targetRevision: master
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-02T01:00:47Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/tf-podinfo created
+          name: tf-podinfo
+          namespace: tf-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - ghcr.io/stefanprodan/podinfo:6.7.1
+          kind: Deployment
+          message: deployment.apps/tf-podinfo created
+          name: tf-podinfo
+          namespace: tf-demo
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+        source:
+          helm:
+            values: |
+              "replicaCount": 1
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+    reconciledAt: "2026-12-02T09:51:39Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: tf-podinfo
+      namespace: tf-demo
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: tf-podinfo
+      namespace: tf-demo
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      images:
+      - ghcr.io/stefanprodan/podinfo:6.7.1
+    sync:
+      comparedTo:
+        destination:
+          name: cluster-target-s1
+          namespace: tf-demo
+        source:
+          helm:
+            values: |
+              "replicaCount": 1
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+      revision: f178cfde3401c56a600149d2c5c6bbaa552dc63b
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: AppProject
+  metadata:
+    creationTimestamp: "2026-12-01T17:34:12Z"
+    generation: 1
+    name: default
+    namespace: argocd
+    resourceVersion: "7927"
+    uid: c25b8460-27fe-44b9-9668-0ad59b414d61
+  spec:
+    clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+    destinations:
+    - namespace: '*'
+      server: '*'
+    sourceRepos:
+    - '*'
+  status: {}
+- apiVersion: argoproj.io/v1alpha1
+  kind: AppProject
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"AppProject","metadata":{"annotations":{},"name":"lab","namespace":"argocd"},"spec":{"clusterResourceWhitelist":[{"group":"*","kind":"*"}],"description":"ArgoCD failover lab","destinations":[{"namespace":"*","server":"https://kubernetes.default.svc"},{"namespace":"*","server":"*"}],"namespaceResourceWhitelist":[{"group":"*","kind":"*"}],"sourceRepos":["https://git.lab.dev","https://git.lab","*"]}}
+    creationTimestamp: "2026-12-01T22:48:59Z"
+    generation: 1
+    name: lab
+    namespace: argocd
+    resourceVersion: "35112"
+    uid: 7cd2fa39-0dde-4c73-90d8-f2ac6e4910d5
+  spec:
+    clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+    description: ArgoCD failover lab
+    destinations:
+    - namespace: '*'
+      server: https://kubernetes.default.svc
+    - namespace: '*'
+      server: '*'
+    namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+    sourceRepos:
+    - https://git.lab.dev
+    - https://git.lab
+    - '*'
+- apiVersion: argoproj.io/v1alpha1
+  kind: AppProject
+  metadata:
+    creationTimestamp: "2026-12-02T00:15:14Z"
+    generation: 3
+    name: tf-managed
+    namespace: argocd
+    resourceVersion: "45136"
+    uid: 001f6206-baac-41d2-add6-58ad05feffe6
+  spec:
+    description: Project managed by Terraform (lab)
+    destinations:
+    - name: cluster-target-s1
+      namespace: tf-demo
+    - namespace: demo
+      server: https://target-s1-control-plane:6443
+    - namespace: demo
+      server: https://target-s3-control-plane:6443
+    roles:
+    - description: read-only role created by terraform
+      name: reader
+      policies:
+      - p, proj:tf-managed:reader, applications, get, tf-managed/*, allow
+    sourceRepos:
+    - http://gitea.lab.dev:3000/platform/demo-charts.git
+    syncWindows:
+    - applications:
+      - '*'
+      duration: 24h
+      kind: allow
+      schedule: 0 0 * * *
+      timeZone: UTC
+  status:
+    jwtTokensByRole:
+      reader: {}
+- apiVersion: argoproj.io/v1alpha1
+  kind: ApplicationSet
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"ApplicationSet","metadata":{"annotations":{},"name":"appset-labels","namespace":"argocd"},"spec":{"generators":[{"clusters":{"selector":{"matchLabels":{"lab":"true"}}}}],"goTemplate":true,"goTemplateOptions":["missingkey=error"],"syncPolicy":{"preserveResourcesOnDeletion":true},"template":{"metadata":{"name":"labset-labels-{{.name}}"},"spec":{"destination":{"namespace":"lab-demo","server":"{{.server}}"},"project":"default","source":{"path":"apps","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}}}
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 1
+    name: appset-labels
+    namespace: argocd
+    resourceVersion: "86167"
+    uid: 17cbe432-1628-4d09-9c83-7bf54a71cf39
+  spec:
+    generators:
+    - clusters:
+        selector:
+          matchLabels:
+            lab: "true"
+    goTemplate: true
+    goTemplateOptions:
+    - missingkey=error
+    syncPolicy:
+      preserveResourcesOnDeletion: true
+    template:
+      metadata:
+        name: labset-labels-{{.name}}
+      spec:
+        destination:
+          namespace: lab-demo
+          server: '{{.server}}'
+        project: default
+        source:
+          path: apps
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+        syncPolicy:
+          automated:
+            prune: true
+            selfHeal: true
+          syncOptions:
+          - CreateNamespace=true
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "False"
+      type: ErrorOccurred
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: Successfully generated parameters for all Applications
+      reason: ParametersGenerated
+      status: "True"
+      type: ParametersGenerated
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "True"
+      type: ResourcesUpToDate
+    health:
+      message: All applications have been generated successfully
+      status: Healthy
+    resources:
+    - group: argoproj.io
+      health:
+        status: Healthy
+      kind: Application
+      name: labset-labels-cluster-target-s1
+      namespace: argocd
+      status: Synced
+      version: v1alpha1
+    - group: argoproj.io
+      health:
+        status: Healthy
+      kind: Application
+      name: labset-labels-cluster-target-s3
+      namespace: argocd
+      status: OutOfSync
+      version: v1alpha1
+    resourcesCount: 2
+- apiVersion: argoproj.io/v1alpha1
+  kind: ApplicationSet
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"ApplicationSet","metadata":{"annotations":{},"name":"appset-unsafe","namespace":"argocd"},"spec":{"generators":[{"clusters":{"selector":{"matchLabels":{"lab":"true"}}}}],"goTemplate":true,"goTemplateOptions":["missingkey=error"],"template":{"metadata":{"name":"labset-unsafe-{{.name}}"},"spec":{"destination":{"namespace":"lab-demo","server":"{{.server}}"},"project":"default","source":{"path":"apps-unsafe","repoURL":"http://gitea.lab.dev:3000/platform/lab-delivery.git","targetRevision":"master"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}}}
+    creationTimestamp: "2026-12-02T08:41:29Z"
+    generation: 1
+    name: appset-unsafe
+    namespace: argocd
+    resourceVersion: "84525"
+    uid: 050120ab-79c5-4679-a154-49ffe4d1263d
+  spec:
+    generators:
+    - clusters:
+        selector:
+          matchLabels:
+            lab: "true"
+    goTemplate: true
+    goTemplateOptions:
+    - missingkey=error
+    template:
+      metadata:
+        name: labset-unsafe-{{.name}}
+      spec:
+        destination:
+          namespace: lab-demo
+          server: '{{.server}}'
+        project: default
+        source:
+          path: apps-unsafe
+          repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+          targetRevision: master
+        syncPolicy:
+          automated:
+            prune: true
+            selfHeal: true
+          syncOptions:
+          - CreateNamespace=true
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "False"
+      type: ErrorOccurred
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: Successfully generated parameters for all Applications
+      reason: ParametersGenerated
+      status: "True"
+      type: ParametersGenerated
+    - lastTransitionTime: "2026-12-02T08:41:29Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "True"
+      type: ResourcesUpToDate
+    health:
+      message: All applications have been generated successfully
+      status: Healthy
+    resources:
+    - group: argoproj.io
+      health:
+        status: Missing
+      kind: Application
+      name: labset-unsafe-cluster-target-s1
+      namespace: argocd
+      status: OutOfSync
+      version: v1alpha1
+    - group: argoproj.io
+      health:
+        status: Missing
+      kind: Application
+      name: labset-unsafe-cluster-target-s3
+      namespace: argocd
+      status: OutOfSync
+      version: v1alpha1
+    resourcesCount: 2
+- apiVersion: argoproj.io/v1alpha1
+  kind: ApplicationSet
+  metadata:
+    creationTimestamp: "2026-12-02T00:15:14Z"
+    generation: 2
+    name: lab-demo-apps
+    namespace: argocd
+    resourceVersion: "90409"
+    uid: c55dcac8-ce27-4048-9918-4a7cc25822d8
+  spec:
+    generators:
+    - clusters:
+        selector:
+          matchLabels:
+            argocd.argoproj.io/secret-type: cluster
+            lab/env: lab
+        template:
+          metadata: {}
+          spec:
+            destination: {}
+            project: ""
+    template:
+      metadata:
+        name: '{{name}}-podinfo'
+      spec:
+        destination:
+          namespace: demo
+          server: '{{server}}'
+        project: tf-managed
+        revisionHistoryLimit: 10
+        source:
+          path: podinfo
+          repoURL: http://gitea.lab.dev:3000/platform/demo-charts.git
+          targetRevision: master
+        syncPolicy:
+          automated:
+            allowEmpty: false
+            prune: true
+            selfHeal: false
+    templatePatch: ""
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-02T00:15:14Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "False"
+      type: ErrorOccurred
+    - lastTransitionTime: "2026-12-02T00:15:14Z"
+      message: Successfully generated parameters for all Applications
+      reason: ParametersGenerated
+      status: "True"
+      type: ParametersGenerated
+    - lastTransitionTime: "2026-12-02T00:15:14Z"
+      message: All applications have been generated successfully
+      reason: ApplicationSetUpToDate
+      status: "True"
+      type: ResourcesUpToDate
+    health:
+      message: All applications have been generated successfully
+      status: Healthy
+    resources:
+    - group: argoproj.io
+      health:
+        status: Progressing
+      kind: Application
+      name: cluster-target-s1-podinfo
+      namespace: argocd
+      status: Synced
+      version: v1alpha1
+    - group: argoproj.io
+      health:
+        status: Healthy
+      kind: Application
+      name: cluster-target-s3-podinfo
+      namespace: argocd
+      status: OutOfSync
+      version: v1alpha1
+    resourcesCount: 2
+kind: List
+metadata:
+  resourceVersion: ""

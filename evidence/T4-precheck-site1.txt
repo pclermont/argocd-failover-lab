@@ -1,0 +1,9 @@
+app-hook: Healthy/Synced
+app-manual: Healthy/Synced
+cluster-target-s1-podinfo: Missing/OutOfSync
+cluster-target-s3-podinfo: Missing/OutOfSync
+labset-labels-cluster-target-s1: Healthy/Synced
+labset-labels-cluster-target-s3: Healthy/Synced
+labset-unsafe-cluster-target-s1: Healthy/Synced
+labset-unsafe-cluster-target-s3: Healthy/Synced
+tf-podinfo: Healthy/Synced

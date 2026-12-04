@@ -1,3 +1,4 @@
 lab/state/
 evidence/**/secrets/
 .terraform/
+.idea/

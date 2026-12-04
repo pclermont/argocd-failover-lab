@@ -1,0 +1,47 @@
+T2 import start 2026-12-02T09:39:54Z
+configmap/argocd-cm created
+configmap/argocd-rbac-cm created
+configmap/argocd-ssh-known-hosts-cm created
+configmap/argocd-tls-certs-cm created
+secret/argocd-secret created
+secret/cluster-target-s1-control-plane-3878717338 created
+secret/cluster-target-s3-control-plane-3307752756 created
+appproject.argoproj.io/default created
+appproject.argoproj.io/lab created
+appproject.argoproj.io/tf-managed created
+application.argoproj.io/app-hook created
+application.argoproj.io/app-manual created
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers
+application.argoproj.io/cluster-target-s1-podinfo created
+application.argoproj.io/cluster-target-s3-podinfo created
+application.argoproj.io/labset-labels-cluster-target-s1 created
+application.argoproj.io/labset-labels-cluster-target-s3 created
+application.argoproj.io/labset-unsafe-cluster-target-s1 created
+application.argoproj.io/labset-unsafe-cluster-target-s3 created
+application.argoproj.io/tf-podinfo created
+applicationset.argoproj.io/appset-labels created
+applicationset.argoproj.io/appset-unsafe created
+applicationset.argoproj.io/lab-demo-apps created
+T2 import end 2026-12-02T09:39:55Z
+configmap/argocd-cm unchanged
+configmap/argocd-rbac-cm unchanged
+configmap/argocd-ssh-known-hosts-cm unchanged
+configmap/argocd-tls-certs-cm unchanged
+secret/argocd-secret unchanged
+secret/cluster-target-s1-control-plane-3878717338 unchanged
+secret/cluster-target-s3-control-plane-3307752756 unchanged
+appproject.argoproj.io/default unchanged
+appproject.argoproj.io/lab unchanged
+appproject.argoproj.io/tf-managed unchanged
+application.argoproj.io/app-hook unchanged
+application.argoproj.io/app-manual unchanged
+application.argoproj.io/cluster-target-s1-podinfo unchanged
+application.argoproj.io/cluster-target-s3-podinfo unchanged
+application.argoproj.io/labset-labels-cluster-target-s1 unchanged
+application.argoproj.io/labset-labels-cluster-target-s3 unchanged
+application.argoproj.io/labset-unsafe-cluster-target-s1 unchanged
+application.argoproj.io/labset-unsafe-cluster-target-s3 unchanged
+application.argoproj.io/tf-podinfo unchanged
+applicationset.argoproj.io/appset-labels configured
+applicationset.argoproj.io/appset-unsafe configured
+applicationset.argoproj.io/lab-demo-apps configured

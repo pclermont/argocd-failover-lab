@@ -1,0 +1,29 @@
+T1 2026-12-02T09:38:11Z
+archive: backup-20261202T093727Z.tar.age (argocd admin export => plain YAML, doc fix #18)
+22
+Application: 9
+AppProject: 3
+ApplicationSet: 3
+Secret: 3
+ConfigMap: 4
+argocd-secret: 2
+cluster secrets: 
+repo secrets: 0
+== corrected counts (fields are indented in YAML)
+cluster-type lines: 3
+        name: cluster-target-s1
+    name: cluster-target-s1
+  - name: cluster-target-s1
+  name: cluster-target-s1-control-plane-3878717338
+        name: cluster-target-s1-podinfo
+    name: cluster-target-s1-podinfo
+  name: cluster-target-s1-podinfo
+  name: cluster-target-s3-control-plane-3307752756
+        name: cluster-target-s3-podinfo
+    name: cluster-target-s3-podinfo
+  name: cluster-target-s3-podinfo
+repository-type lines: 0
+repoURL secrets by name:
+  name: argocd-secret
+  name: cluster-target-s1-control-plane-3878717338
+  name: cluster-target-s3-control-plane-3307752756

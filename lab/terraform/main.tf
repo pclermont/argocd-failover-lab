@@ -90,7 +90,10 @@ resource "argocd_cluster" "cluster" {
   }
 
   # Keep ArgoCD pointed at the lab namespace scope.
-  namespaces = ["demo", "tf-demo"]
+  # Prod registers clusters with a namespace allowlist; lab mirrors the
+  # construct (rule #52) and adds the lab test namespace. Without lab-demo
+  # here, Argo CD 3.5 reports: namespace "lab-demo" ... is not managed.
+  namespaces = ["demo", "tf-demo", "lab-demo"]
 
   lifecycle {
     # ArgoCD stamps labels (shard, lab/*) back onto the cluster secret.
@@ -172,7 +175,10 @@ resource "argocd_application_set" "lab_demo" {
       spec {
         source {
           repo_url        = "http://gitea.lab.dev:3000/platform/demo-charts.git"
-          chart           = "podinfo"
+          # FIX: the lab demo-charts repo holds chart DIRECTORIES with no
+          # index.yaml, so the source must be path-based; `chart =` would
+          # require a packaged Helm repo (the apps 404'ed on index.yaml).
+          path            = "podinfo"
           target_revision = "master"
         }
 

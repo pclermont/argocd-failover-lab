@@ -1,0 +1,36 @@
+T3 split-brain start 2026-12-02T09:45:58Z
+statefulset.apps/argocd-application-controller scaled
+-- t+20s 09:46:18
+site1 ops: app-hook=89861 app-manual=89985 cluster-target-s1-podinfo=89864 cluster-target-s3-podinfo=89854 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=89850 labset-unsafe-cluster-target-s3=89999 tf-podinfo=90023 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+-- t+40s 09:46:38
+site1 ops: app-hook=89861 app-manual=89985 cluster-target-s1-podinfo=89864 cluster-target-s3-podinfo=89854 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=89850 labset-unsafe-cluster-target-s3=89999 tf-podinfo=90023 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+-- t+60s 09:46:58
+site1 ops: app-hook=89861 app-manual=89985 cluster-target-s1-podinfo=89864 cluster-target-s3-podinfo=89854 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=89850 labset-unsafe-cluster-target-s3=89999 tf-podinfo=90023 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+-- t+80s 09:47:19
+site1 ops: app-hook=89861 app-manual=90158 cluster-target-s1-podinfo=90145 cluster-target-s3-podinfo=89854 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=89850 labset-unsafe-cluster-target-s3=89999 tf-podinfo=90023 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+-- t+100s 09:47:39
+site1 ops: app-hook=89861 app-manual=90158 cluster-target-s1-podinfo=90145 cluster-target-s3-podinfo=90192 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=89850 labset-unsafe-cluster-target-s3=89999 tf-podinfo=90191 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+-- t+120s 09:47:59
+site1 ops: app-hook=90222 app-manual=90158 cluster-target-s1-podinfo=90145 cluster-target-s3-podinfo=90192 labset-labels-cluster-target-s1=90043 labset-labels-cluster-target-s3=89853 labset-unsafe-cluster-target-s1=90219 labset-unsafe-cluster-target-s3=90205 tf-podinfo=90191 
+site3 ops: app-hook=86902 app-manual=86904 cluster-target-s1-podinfo=86898 cluster-target-s3-podinfo=86707 labset-labels-cluster-target-s1=86897 labset-labels-cluster-target-s3=86709 labset-unsafe-cluster-target-s1=86903 labset-unsafe-cluster-target-s3=86711 tf-podinfo=86905 
+T3 scale-down (back to passive) 2026-12-02T09:48:28Z
+statefulset.apps/argocd-application-controller scaled
+site3 controller: 
+
+
+T3 OBSERVATIONS (split-brain, no fencing, 2-min window):
+- Both controllers (site1 active, site3 scaled to 1) reconciled the SAME apps against the SAME
+  destination clusters concurrently; each writes status to its own etcd, so Application CRs do
+  not fight, and site3's RVs evolve independently of site1's.
+- No workload churn on target-s1 (pod RESTARTS=0, ages unchanged during the window).
+- site3 skipped auto-sync: "Already attempted sync ... failed previous sync attempt to
+  f178cfde3 and will not retry" — the imported operationState makes the new controller believe a
+  sync already happened for that revision (it will not act until git HEAD changes).
+- Risk recorded: with git HEAD change, BOTH instances would sync/delete independently; nothing
+  fences writes to the shared target clusters. Statuses can diverge over time; hooks would run twice.
+- Consequence: passive-mode (replicas=0) is the correct posture; split-brain does not self-heal.

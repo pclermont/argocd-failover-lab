@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fb-marker
+  namespace: argocd
+spec:
+  destination:
+    name: cluster-target-s3
+    namespace: lab-demo
+  project: default
+  source:
+    path: apps-manual
+    repoURL: http://gitea.lab.dev:3000/platform/lab-delivery.git
+    targetRevision: master
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
