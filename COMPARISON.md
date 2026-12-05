@@ -16,6 +16,13 @@ Never commit inside the v1 worktree — it is a read-only reference. To see what
 v1 was at any point: `git show v1:<path>` from the main repo.
 `state/` (secrets, tfstate) was never committed and exists only in the live tree.
 
+## v3 (spec'd, not run)
+
+Third architecture: **Git-native DR** — no backup subsystem at all; rebuild
+a site from Git + a sealed residue bundle. Spec in `V3-GIT-DR.md`, branch
+`v3-gitdr` when execution starts. Scores on the same rows; T4-v3 measures
+cold bootstrap (standby is torn down, not warmed) — declared up front.
+
 ## v1 architecture (what is being compared against)
 
 Two independent Argo CD control planes (`site1` active, `site3` warm standby
