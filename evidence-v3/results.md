@@ -122,3 +122,50 @@ instead of re-polling; final 11/11 confirmed manually at 02:08:08).
 site1 = active (controller 4/4, DNS 172.30.0.5, healthz 200, gate PASS);
 site3 = fenced (controller 0, ArgoCD still installed). T3-v3 split-brain
 doc remains pending.
+
+# T3-v3 — split-brain: Git-native adds no protection (PASS, documentation)
+
+Ran 2026-12-05T02:20–02:25Z. Goal from `V3-GIT-DR.md`: reuse the T4 invariant (one
+active site) and verify the v3 spec claim that Git-native DR provides no
+split-brain protection — the fence (controller replicas→0) is the only
+defence, same as v1/v2. Evidence: `evidence-v3/T3/probe.txt`.
+
+## Timeline (2026-12-05 UTC)
+
+| Time | Event |
+|---|---|
+| 02:20:13 | baseline: site3 apps frozen (`reconciledAt` 2026-12-05T01:52–01:55 = T8-v3 fence time) |
+| 02:20:20.6 | site3 controller scaled 0→4 (unfence) |
+| 02:20:21 | site3 had re-reconciled **all 11 apps** — 1 s resume, no handshake, no warning on any Application condition |
+| 02:23:34.7 | drift injected on target-s3 `demo/cluster-target-s3-podinfo` replicas 2→3 while both brains live |
+| 02:23:34 | **site3 ran the reverting sync operation the same second** (its app `operationState.finishedAt`); site1 recorded no operation — by its next look the resource was already Synced. First brain to notice wins the write; the loser never learns a write happened. |
+| 02:24:38.9 | site3 re-fenced (0 replicas) |
+| ~02:25:30 | freeze verified: a post-fence annotation patch left `reconciledAt` at 02:23:34Z; targets intact (9 ns, all deploys Ready); gate PASS (site1=4, site3=0, healthz 200) |
+
+## What this proves (and what it doesn't)
+
+- **No protection added, confirmed by demonstration, not assertion.** ArgoCD
+  has no notion of a peer site. In v3 the two sites share strictly *nothing*
+  — no bucket, no DB, no rendezvous — so there is less capacity to detect a
+  split than in v1/v2 (which at least shared MinIO). Nothing in the Git-native
+  model warns anyone.
+- **The real v3 split-brain generator**: anyone holding repo read + the age
+  key can mint a fully valid second brain (with the genuine `argocd-secret`
+  JWT key, hence valid sessions) by running `71-gitdr-bootstrap.sh`. That is
+  exactly how site3 was rebuilt in T4-v3 — the DR feature *is* the hazard,
+  same shape as "restorable backup = split-brain hazard" in v1/v2, but with a
+  42 s boot time.
+- Fence semantics are identical to v1/v2 (same mechanism, same resume/freeze
+  behaviour) — as expected, and not re-scored as an architecture difference.
+- Not demonstrated: simultaneous *conflicting* writes. We saw one brain win
+  and revert; the losing brain's write never fired because the content already
+  matched. A conflict requires Git histories to diverge, which Git itself
+  prevents for the repo-sourced part.
+
+No defects this run; no tooling changes needed.
+
+## State at end of campaign
+
+site1 = active (controller 4/4, DNS 172.30.0.5, healthz 200, T4 gate PASS);
+site3 = fenced (controller 0, ArgoCD installed). v3 campaign complete:
+T4-v3 PASS, T8-v3 PASS, T3-v3 PASS (doc).

@@ -1,0 +1,58 @@
+T3-v3 split-brain probe 2026-12-05T02:20:13Z
+== PRE: site3 fenced apps (reconciledAt frozen since fence)
+app-hook                          Synced   2026-12-05T01:54:20Z
+app-manual                        Synced   2026-12-05T01:53:49Z
+cluster-target-s1-podinfo         Synced   2026-12-05T01:54:07Z
+cluster-target-s3-podinfo         Synced   2026-12-05T01:52:23Z
+fb-marker                         Synced   2026-12-05T01:54:57Z
+fb-marker2                        Synced   2026-12-05T01:52:03Z
+labset-labels-cluster-target-s1   Synced   2026-12-05T01:54:06Z
+labset-labels-cluster-target-s3   Synced   2026-12-05T01:52:27Z
+labset-unsafe-cluster-target-s1   Synced   2026-12-05T01:52:20Z
+labset-unsafe-cluster-target-s3   Synced   2026-12-05T01:54:10Z
+tf-podinfo                        Synced   2026-12-05T01:54:14Z
+== PRE: target-s1 workload images (collision would change these)
+fb-marker-v2   quay.io/prometheus/busybox:latest
+lab-echo       quay.io/prometheus/busybox:latest
+lab-manual     quay.io/prometheus/busybox:latest
+lab-unsafe     quay.io/prometheus/busybox:latest
+== PRE target-s1 ns count
+9
+T3-V3 UNFENCE site3 T0=2026-12-05T02:20:20.655021566Z
+== SPLIT-BRAIN state (both brains, same apps, same destinations):
+-- site1 view of the same app:
+Synced   Healthy   2026-12-02T09:49:57Z
+-- site3 view of the same app (annotation probe triggered it):
+Synced   Healthy   <none>
+-- target-s3 podinfo deployment: managedFields managers+times (writes from both ArgoCDs are indistinguishable - manager name is the same):
+-- any split-brain warning surfaced by either site?
+
+
+== DRIFT TEST on target-s3: patch podinfo replicas 1->2 while BOTH brains are active
+2026-12-05T02:23:10.429268090Z
+DRIFT INJECTED 2026-12-05T02:23:34.713495710Z (demo/cluster-target-s3-podinfo 2->3, both brains live)
+deployment.apps/cluster-target-s3-podinfo patched
+== who reverted it? each control plane records its own sync operations:
+-- site1 app operationState:
+Succeeded 2026-12-02T09:49:57Z
+-- site3 app operationState:
+Succeeded 2026-12-05T02:23:34Z
+-- current replicas on target:
+2
+T3-V3 REFENCE site3 2026-12-05T02:24:38.924299186Z
+statefulset.apps/argocd-application-controller scaled
+== freeze check: site3 reconciledAt stops at refence; then trigger refresh attempt via annotation patch (must NOT advance after freeze)
+application.argoproj.io/cluster-target-s3-podinfo patched
+reconciledAt before=2026-12-05T02:23:34Z after=2026-12-05T02:23:34Z
+-- target-s1 intact:
+9
+fb-marker-v2   2
+lab-echo       3
+lab-manual     2
+lab-unsafe     2
+-- controller replicas now:
+0
+DNS line: 
+controllers ready: site1=4 site3=0
+healthz via lab.test: 200
+T4 GATE FINAL-STATE PASS

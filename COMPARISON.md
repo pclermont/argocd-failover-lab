@@ -16,7 +16,7 @@ Never commit inside the v1 worktree — it is a read-only reference. To see what
 v1 was at any point: `git show v1:<path>` from the main repo.
 `state/` (secrets, tfstate) was never committed and exists only in the live tree.
 
-## v3 (running — T4 + T8 complete)
+## v3 (complete — T4 + T8 + T3)
 
 Third architecture: **Git-native DR** — no backup subsystem at all; rebuild
 a site from Git + a sealed residue bundle. Spec in `V3-GIT-DR.md`, branch
@@ -24,7 +24,12 @@ a site from Git + a sealed residue bundle. Spec in `V3-GIT-DR.md`, branch
 torn-out site3 — 11/11 Synced in 42 s after reinstall, cutover OK. T8-v3
 ran the same day: failback to site1 with DR-window carriage tested both
 ways — 5 min 37 s fence→cutover, carriage of Git-committed state proven,
-cluster-only drift lost by design. T3-v3 pending. T4-v3 measures cold
+cluster-only drift lost by design. T3-v3 ran the same day: split-brain
+demonstrated live — site3 unfence reached dual control in **1 s**, both
+sites reconciling the same targets with **zero peer awareness or warning**,
+a live revert-race captured, and re-fence froze it again intact (PASS).
+Git-native adds no split-brain protection; the fence remains the only
+defence. T4-v3 measures cold
 bootstrap (standby is torn down, not warmed) — declared up front (#173).
 
 ## v1 architecture (what is being compared against)
@@ -55,7 +60,7 @@ wall time, declared up front (#173); v1/v2 remain warm-standby numbers.
 | RPO (config drift lost on hard failure) | ≤ backup interval (5 min) | ≤ schedule interval (5 min, `*/5` velero cron; coverage incl. cluster-scoped RBAC + secrets) | **seconds** (Git commit IS the backup) — but cluster-only imperative state is lost unless captured in the residue bundle, which re-introduces a backup pipeline (drift demo: `t2canary2`) |
 | DR-window changes carried back on failback | Yes (T8: `fb-marker`, incl. broken app faithfully) | Yes (T8-v2: content verified live on target during passive phase, then restored into site1 verbatim — restore content byte-equivalent, twin faithfully OutOfSync) | **Split:** Git-committed changes carried (verified live on target during the window, re-synced onto site1 after unfence); cluster-only drift **lost with no trace** (`t8v3-driftlost` NotFound) — correct for v3, but only detectable by a reconcile report. v1/v2 carried whatever the backup captured |
 | Pod restarts across failover/failback | 0 (postcheck PASS) | **0** — verified: all target-s1/target-s3 pods restartCount=0, `lab-echo` running since Dec 2 through both cutovers | **0** — re-verified after T8: all 19 target-s1/s3 pods restartCount=0, `lab-echo` untouched since Dec 2 through the v3 campaign's three cutovers (`T8/pod-restarts.txt`) |
-| Split-brain safety (old site frozen) | Yes — controllers→0; T3 PASS | Same mechanism (fence = controllers→0; velero orthogonal) | Same mechanism (fence = controllers→0); v3 adds no protection — Git-native makes split-brain as easy as the others |
+| Split-brain safety (old site frozen) | Yes — controllers→0; T3 PASS | Same mechanism (fence = controllers→0; velero orthogonal) | Same mechanism (fence = controllers→0); v3 adds no protection — T3-v3 **tested**: unfence→dual control in 1 s, live revert-race, zero peer awareness either side |
 | Manual steps in failover | 6+ (export, fetch, decrypt, clean, apply, unfence, DNS) | **4** (fence, `velero restore` — no fetch/decrypt/strip/apply, unfence, DNS) + DR-adoption wait when restoring a peer-site backup | **4** (fence old, `71-gitdr-bootstrap.sh <target> <bundle-site>` [install+residue+apps], unfence-if-sharded, DNS) — bootstrap reuses the canonical install path (#182) |
 | Known gaps | Cluster-target secret ownership not cut over (T4 caveat); shard invariant (4 replicas) silent-failure trap | DR adoption latency for peer-site backups (≤1 min sync or velero restart); restore skips existing resources unless `--existing-resource-policy=update`; shared-resource twin collision re-ignites on restore+unfence (scenario must dedupe `fb-marker`/`fb-marker2`); same shard trap (v2 T4 unfenced to 1 and hit #114 again) | Residue bundle = unavoidable mini-backup; self-hosted Gitea is the DR root (circular — its own `gitea-backup` sits outside v3); teardown of a controller-less namespace strands non-Git-owned apps on finalizers; first-run script defects in `evidence-v3/results.md` |
 
