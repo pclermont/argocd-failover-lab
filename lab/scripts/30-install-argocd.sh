@@ -4,6 +4,12 @@
 source "$(dirname "$0")/lib.sh"
 TARGET="${1:-both}"
 
+# Fresh-host prerequisite: the `argo` chart repo must be registered (it existed
+# on the original host and a clone has none). Kept tolerant so an offline rerun
+# still works from helm's chart cache.
+helm repo add argo https://argoproj.github.io/argo-helm >/dev/null 2>&1 || true
+helm repo update argo >/dev/null 2>&1 || true
+
 install_site() {
   local site="$1" ctx="kind-$1"
   local domain="argocd-$site.lab.dev"

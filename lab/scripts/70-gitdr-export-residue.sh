@@ -11,6 +11,10 @@ LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAB_DIR/scripts/lib.sh"
 SITE="${1:?usage: $0 <site1|site3>}"
 CTX="kind-${SITE}"
+# Fresh-host guard: the context may exist in kubeconfig while its cluster is
+# gone (rebuilt machine); fail here, not mid-export.
+docker inspect "${SITE}-control-plane" >/dev/null 2>&1 \
+  || die "cluster container ${SITE}-control-plane not running - bring the lab up first"
 kubectl config get-contexts -o name | grep -qx "$CTX" || die "missing context $CTX"
 
 STATE_DIR="$LAB_DIR/state"

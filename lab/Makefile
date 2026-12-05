@@ -2,14 +2,15 @@
 # make up     : full lab (networks, infra, clusters, argocd, bootstrap, terraform)
 # make down   : full teardown
 SHELL := /bin/bash
-LAB   := $(HOME)/argocd-failover-lab/lab
+# LAB = the directory this Makefile lives in (clone-portable; was pinned to $(HOME))
+LAB   := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 STATE := $(LAB)/state
 
-.PHONY: up down infra clusters coredns argocd bootstrap tf tf-apply hosts gitleaks
+.PHONY: up down infra clusters coredns argocd bootstrap tf tf-apply hosts gitleaks preflight
 
 # clusters before infra: kind provides the `kind` docker network the
 # infra containers attach to.
-up: hosts clusters infra coredns argocd bootstrap tf
+up: preflight hosts clusters infra coredns argocd bootstrap tf
 
 infra: hosts
 	bash $(LAB)/scripts/00-prepare.sh
@@ -31,6 +32,9 @@ bootstrap:
 
 tf:
 	bash $(LAB)/scripts/50-terraform.sh
+
+preflight:
+	bash $(LAB)/scripts/00-preflight.sh
 
 tf-apply:
 	bash $(LAB)/scripts/50-terraform.sh apply

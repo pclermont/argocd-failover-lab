@@ -11,7 +11,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.." ; source scripts/lib.sh
 : "${1:-up}"
 
-GW_IP=172.30.0.1                     # argolab-internal bridge gateway (host)
+# The bridge gateway is DERIVED, not hardcoded: docker re-picks the subnet on a
+# fresh host (20-coredns.sh already derives it this way). Override with GW_IP=...
+GW_IP="${GW_IP:-$(docker network inspect argolab-internal --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}' 2>/dev/null)}"
+[ -n "$GW_IP" ] || { echo "FATAL: cannot derive argolab-internal gateway (run scripts/10-clusters.sh, or set GW_IP)" >&2; exit 1; }
 STATE_DNS="$STATE/dns"; mkdir -p "$STATE_DNS"
 
 if [ "$1" = "down" ]; then

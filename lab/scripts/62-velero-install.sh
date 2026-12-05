@@ -30,6 +30,9 @@ for CTX in kind-site1 kind-site3; do
   for img in "docker.io/velero/velero:$VVELERO" "docker.io/velero/velero-plugin-for-aws:$VPLUGIN"; do
     docker pull -q "$img" >/dev/null 2>&1 && kind load docker-image "$img" --name "$NAME" >/dev/null 2>&1 || true
   done
+  # Fresh-host prerequisite: register the velero chart repo (see 30-install-argocd.sh).
+  helm repo add velero https://vmware-tanzu.github.io/helm-charts >/dev/null 2>&1 || true
+  helm repo update velero >/dev/null 2>&1 || true
   helm --kube-context "$CTX" upgrade --install velero velero/velero \
     --version "$CHART_VER" -n velero \
     --set configuration.backupStorageLocation[0].name=minio \
