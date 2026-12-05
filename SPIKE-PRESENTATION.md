@@ -10,6 +10,8 @@
 > - **[TBD – needs lab data]** — something we did not test. No number was invented.
 >
 > Failover/failback timings are measured. Effort/person-day and production-cost figures are estimates — the lab measures *mechanisms*, not staffing.
+> 
+> **Diagrams:** the editable drawing source is `SPIKE-DIAGRAMS.drawio` (pages: lab-topology, v1-design, v2-design, v3-design); exported PNGs in `images/` are embedded on slides 3, 5, 10, 15. To re-render after editing a page, export PNG from draw.io (or re-run the headless exporter).
 
 ---
 
@@ -49,19 +51,9 @@
 
 ## Slide 3 — The lab (common to all three architectures)
 
-```
-                       DNS: argocd.lab.test  (host dnsmasq @ 172.30.0.1,
-                                |              cutover = repoint to active site)
-              +---------------+-+----------------+
-              |               |                  |
-        [ site1 ]        [ site3 ]          destinations
-      Argo CD v3.5.7    Argo CD v3.5.7     [ target-s1 ]  [ target-s3 ]
-      ctrl planes       ctrl planes         workloads      workloads
-      (kind/docker)     (kind/docker)       (kind/docker)  (kind/docker)
-              |               |
-      shared dependencies:  Gitea (self-hosted Git = source of truth)
-                            Vault (secrets seeding)   MinIO (object store)
-```
+![Lab topology: 4 kind clusters on one docker host - host DNS 172.30.0.1 points argocd.lab.test at the active site; site1 and site3 run identical Argo CD stacks reconciling the same target-s1 and target-s3; Gitea, Vault and MinIO sit on the substrate below](images/slide-03-lab-topology.png)
+
+*Lab topology — 4 kind clusters on one docker host. Yellow = the single DNS pointer that fails over. Argo CD manages the same destinations from either site: the split-brain premise tested in T3.*
 
 - 4 `kind` clusters + Gitea/Vault/MinIO containers on one Linux host; ArgoCD helm chart `argo-cd-10.11.7`, exposed on nodePort 30443 behind `argocd.lab.test`.
 - **11 Applications** under test (app-of-apps, ApplicationSets, sync hooks, a manual app, and a deliberately broken twin `fb-marker2` that stays Degraded by design), 3 AppProjects, 2 managed destination clusters.
@@ -95,17 +87,9 @@
 
 ## Slide 5 — v1 design
 
-```
- site1 (ACTIVE)                    MinIO                    site3 (WARM STANDBY)
- +--------------+   every 5 min   +------------+           +-----------------+
- | Argo CD      | --export+age--► | backups    |  manual   | Argo CD         |
- | controllers: |                 | (.tar.age, | fetch +   | controllers: 0  |
- | 4 shards     |                 |  raw YAML) | decrypt + | (fenced)        |
- +--------------+                 +------------+ apply ---> +-----------------+
-        |                                                    |
-   DNS argocd.lab.test ──── cutover flips to site3 ──────────┘
- Trigger: HUMAN decides (outage or drill). No automation, no leader election.
-```
+![v1 architecture: Velero backups flow from both site1 and site3 into per-site MinIO prefixes (velero-backups/site1, /site3); failover restores into a cold site; failback needs the manual workarounds W1-W5; Git (git-backup, Gitea backup) feeds the same bucket](images/slide-05-v1-design.png)
+
+*v1 architecture — backups are pushed to per-site MinIO prefixes; a DR is a restore into a cold site. Failback requires the workarounds W1-W5 (slide 7). Git itself is backed up to the same bucket.*
 
 - Two independent Argo CD control planes; site3 is a **warm standby** (installed, ArgoCD running, reconciliation fenced to 0).
 - Replication = a 5-minute CronJob builds a bundle: `argocd admin export` **plus** a hand-listed `kubectl get cm … -o yaml` for everything the exporter omits, age-encrypted, pushed to MinIO.
@@ -191,18 +175,9 @@
 
 ## Slide 10 — v2 design
 
-```
- site1 (ACTIVE)                       shared MinIO bucket                 site3 (STANDBY)
- +--------------+   Backup CR every   +--------------------------+       +----------------+
- | Argo CD      | ----5 min---------► | velero-backups/          |       | Argo CD        |
- | controllers: |  (BackupStorage     | <backup>/…tar.gz         |       | controllers: 0 |
- | 4 shards     |   Location=minio)   | (CRDs + namespace CRs +  |       | (fenced)       |
- +--------------+                     |  ConfigMaps + Secrets)   |       +----------------+
-                                      +--------------------------+         Restore CR +
-                                        shared bucket = discovery;          --existing-resource-
-                                        adoption via velero's own           policy=update
-                                        storage sync (peer CRs invisible)
-```
+![v2 architecture: both sites' Veleros share one bucket prefix velero-backups/shared; adoption is automatic via velero's storage sync; failback is automatic when the peer unfences; the Git backup (40-git-backup.sh) is still separate](images/slide-10-v2-design.png)
+
+*v2 architecture — one shared bucket prefix replaces the per-site split; the adopt-from-storage mechanism (memory #162) does the heavy lifting; failback becomes automatic.*
 
 - Same clusters, same fence convention, same DNS; **only the backup/restore subsystem is swapped** for Velero (helm, `--use-volume-snapshots=false`).
 - Replicates: ArgoCD namespace objects (Applications, AppProjects, repository secrets, all ConfigMaps incl. RBAC/SSO settings, Secrets) + cluster-scoped CRDs our inventory needs (129 items restored in T4).
@@ -286,22 +261,9 @@
 
 ## Slide 15 — v3 design
 
-```
-                 Gitea (Git = the ONLY authoritative record)
-                 ├─ Applications / AppProjects / ApplicationSets (3300 LOC, 11 apps)
-                 ├─ ArgoCD install values (helm values, replicas=4, RBAC)
-                 └─ residue-<site>.age   ← the residue: what Git cannot hold
-                        |                          (argocd-secret JWT key + hash,
-                        v                          AppProjects ×3, cluster secrets)
-   [ site3 torn down ]  |                          + repository secret ×1)
-        |               v
-   71-gitdr-bootstrap.sh:  helm install ArgoCD (same canonical path as normal install,
-        --values from Git) → decrypt residue with age key → kubectl apply →
-        rebuild cluster-target secrets from kubeconfigs → root app syncs the world
-        |
-        v
-   site3 ACTIVE in 42 s to 11/11 Synced (from nothing)   [measured T4]
-```
+![v3 architecture: Gitea is the single source of truth - apps, platform, and the age-encrypted residue bundle (v3/residue) are Git-tracked; Git is versioned by itself, so no external backup subsystem exists; failover and failback are both 71-gitdr-bootstrap.sh re-pointing at the latest commit; the residue bundle is the DR root, and Gitea's own backup remains the circular hole](images/slide-15-v3-design.png)
+
+*v3 architecture — DR collapses to "clone + install + re-point": no bucket, no restore command. The tiny residue bundle carries what Git cannot hold; Gitea's own backup is the remaining circular hole (slides 16-17).*
 
 - **Design premise:** nearly all ArgoCD site state is derivable from Git, so *delete the backup subsystem*; DR = reinstall + re-inject + sync.
 - **Residue bundle = what is not Git-derivable:** auto-generated `argocd-secret` (JWT signing key — the cluster's identity), 3 AppProjects, one repository secret, cluster secrets. Exported by `70-gitdr-export-residue.sh` (every 5 min), age-encrypted, **committed to the same Git repo** — a tiny backup subsystem wearing Git as its transport.

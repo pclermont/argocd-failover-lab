@@ -1,0 +1,101 @@
+<mxfile host="app.diagrams.net" agent="opencode" version="24.7.8" type="device">
+  <diagram id="lab-topology" name="Lab topology">
+  <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="950" pageHeight="900" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="dns" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;DNS: argocd.lab.test&lt;/b&gt;&lt;br&gt;host dnsmasq @ 172.30.0.1&lt;br&gt;cutover = repoint to active site" vertex="1">
+        <mxGeometry x="330" y="30" width="290" height="90" as="geometry" />
+      </mxCell>
+      <mxCell id="site1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;site1&lt;/b&gt;&lt;br&gt;Argo CD v3.5.7&lt;br&gt;ctrl planes (kind/docker)" vertex="1">
+        <mxGeometry x="60" y="240" width="220" height="100" as="geometry" />
+      </mxCell>
+      <mxCell id="site3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;site3&lt;/b&gt;&lt;br&gt;Argo CD v3.5.7&lt;br&gt;ctrl planes (kind/docker)" vertex="1">
+        <mxGeometry x="420" y="240" width="220" height="100" as="geometry" />
+      </mxCell>
+      <mxCell id="ts1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;target-s1&lt;/b&gt;&lt;br&gt;destination cluster&lt;br&gt;workloads" vertex="1">
+        <mxGeometry x="60" y="450" width="220" height="100" as="geometry" />
+      </mxCell>
+      <mxCell id="ts3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;target-s3&lt;/b&gt;&lt;br&gt;destination cluster&lt;br&gt;workloads" vertex="1">
+        <mxGeometry x="420" y="450" width="220" height="100" as="geometry" />
+      </mxCell>
+      <mxCell id="e13" parent="1" source="site1" target="site3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;startFill=1;strokeColor=#6c8ebf;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" value="same apps + same destinations" edge="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-38" as="offset" /></mxGeometry>
+      </mxCell>
+      <mxCell id="e1t" parent="1" source="site1" target="ts1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;fontSize=11;labelBackgroundColor=#ffffff;" value="Argo CD manages" edge="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="95" y="10" as="offset" /></mxGeometry>
+      </mxCell>
+      <mxCell id="e3t" parent="1" source="site3" target="ts3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;fontSize=11;labelBackgroundColor=#ffffff;" value="Argo CD manages" edge="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="95" y="10" as="offset" /></mxGeometry>
+      </mxCell>
+      <mxCell id="s1dns" parent="1" source="dns" target="site1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;strokeWidth=2;" edge="1">
+        <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="170" y="170" /></Array></mxGeometry>
+      </mxCell>
+      <mxCell id="s3dns" parent="1" source="dns" target="site3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;strokeWidth=2;" edge="1">
+        <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="530" y="170" /></Array></mxGeometry>
+      </mxCell>
+      <mxCell id="cap1" parent="1" style="text;html=1;fontSize=13;fontColor=#333333;align=left;" value="Both sites reconcile the same destination clusters — the split-brain premise tested in T3" vertex="1">
+        <mxGeometry x="60" y="600" width="700" height="24" as="geometry" />
+      </mxCell>
+      <mxCell id="substrate" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f9f9;strokeColor=#666666;verticalAlign=top;fontSize=12;align=left;spacing=8;" value="Lab substrate (docker compose) — itself part of what must survive DR" vertex="1">
+        <mxGeometry x="40" y="660" width="870" height="180" as="geometry" />
+      </mxCell>
+      <mxCell id="gitea" parent="substrate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Gitea&lt;/b&gt;&lt;br&gt;self-hosted Git = source of truth" vertex="1">
+        <mxGeometry x="40" y="60" width="240" height="90" as="geometry" />
+      </mxCell>
+      <mxCell id="vault" parent="substrate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Vault&lt;/b&gt;&lt;br&gt;secrets seeding" vertex="1">
+        <mxGeometry x="320" y="60" width="240" height="90" as="geometry" />
+      </mxCell>
+      <mxCell id="minio" parent="substrate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;MinIO&lt;/b&gt;&lt;br&gt;object store" vertex="1">
+        <mxGeometry x="600" y="60" width="240" height="90" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+  <diagram id="v1-design" name="v1 design">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="s1" value="&lt;b&gt;site1 (ACTIVE)&lt;/b&gt;&lt;br&gt;Argo CD controllers&lt;br&gt;4 shards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;" vertex="1" parent="1"><mxGeometry x="60" y="120" width="200" height="100" as="geometry" /></mxCell>
+        <mxCell id="bak" value="&lt;b&gt;MinIO&lt;/b&gt;&lt;br&gt;backups&lt;br&gt;(.tar.age, raw YAML)" style="shape=cylinder3;whiteSpace=wrap;html=1;bounded=1;size=12;fillColor=#F3EEFF;strokeColor=#B9A6F0;" vertex="1" parent="1"><mxGeometry x="440" y="110" width="220" height="120" as="geometry" /></mxCell>
+        <mxCell id="s3" value="&lt;b&gt;site3 (WARM STANDBY)&lt;/b&gt;&lt;br&gt;Argo CD controllers: 0&lt;br&gt;(fenced)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;" vertex="1" parent="1"><mxGeometry x="860" y="120" width="220" height="100" as="geometry" /></mxCell>
+        <mxCell id="e-exp" value="every 5 min:&lt;br&gt;export + age" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8A94A6;" edge="1" parent="1" source="s1" target="bak"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-res" value="manual fetch +&lt;br&gt;decrypt + apply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8A94A6;" edge="1" parent="1" source="bak" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="dns" value="&lt;b&gt;DNS argocd.lab.test&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#E8C36A;" vertex="1" parent="1"><mxGeometry x="450" y="360" width="200" height="60" as="geometry" /></mxCell>
+        <mxCell id="e-d1" value="active" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E8C36A;exitX=0;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="dns" target="s1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-d3" value="cutover flips to site3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#C9302C;fontColor=#C9302C;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="dns" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="note-h" value="Trigger: HUMAN decides (outage or drill). No automation, no leader election." style="text;html=1;align=left;fontColor=#595959;" vertex="1" parent="1"><mxGeometry x="60" y="460" width="640" height="30" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="v2-design" name="v2 design">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="s1" value="&lt;b&gt;site1 (ACTIVE)&lt;/b&gt;&lt;br&gt;Argo CD controllers&lt;br&gt;4 shards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;" vertex="1" parent="1"><mxGeometry x="60" y="140" width="200" height="100" as="geometry" /></mxCell>
+        <mxCell id="bucket" value="&lt;b&gt;shared MinIO bucket&lt;/b&gt;&lt;br&gt;velero-backups/&lt;backup&gt;/…tar.gz&lt;br&gt;CRDs + namespace CRs +&lt;br&gt;ConfigMaps + Secrets" style="shape=cylinder3;whiteSpace=wrap;html=1;bounded=1;size=12;fillColor=#F3EEFF;strokeColor=#B9A6F0;" vertex="1" parent="1"><mxGeometry x="440" y="120" width="280" height="140" as="geometry" /></mxCell>
+        <mxCell id="s3" value="&lt;b&gt;site3 (STANDBY)&lt;/b&gt;&lt;br&gt;Argo CD controllers: 0&lt;br&gt;(fenced)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;" vertex="1" parent="1"><mxGeometry x="880" y="140" width="200" height="100" as="geometry" /></mxCell>
+        <mxCell id="e-bak" value="Backup CR every 5 min&lt;br&gt;(BackupStorageLocation=minio)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8A94A6;" edge="1" parent="1" source="s1" target="bucket"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-restore" value="Restore CR&lt;br&gt;--existing-resource-policy=update" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8A94A6;" edge="1" parent="1" source="bucket" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="note-disc" value="shared bucket = discovery; adoption via velero&#39;s own storage sync (peer Backup CRs invisible to the other cluster)" style="text;html=1;align=center;fontColor=#595959;" vertex="1" parent="1"><mxGeometry x="330" y="300" width="500" height="40" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="v3-design" name="v3 design">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="git" value="&lt;b&gt;Gitea &#8212; Git = the ONLY authoritative record&lt;/b&gt;&lt;br&gt;&#9492; Applications / AppProjects / ApplicationSets (3300 LOC, 11 apps)&lt;br&gt;&#9500; ArgoCD install values (helm values, replicas=4, RBAC)&lt;br&gt;&#9492; &lt;b&gt;residue-&lt;site&gt;.age&lt;/b&gt; &#8212; the residue: what Git cannot hold&lt;br&gt;&#160;&#160;(argocd-secret JWT key + hash, AppProjects x3,&lt;br&gt;&#160;&#160;cluster secrets, repository secret x1)" style="rounded=1;whiteSpace=wrap;html=1;align=left;fillColor=#E7F6EC;strokeColor=#8BCB9F;" vertex="1" parent="1"><mxGeometry x="300" y="40" width="560" height="150" as="geometry" /></mxCell>
+        <mxCell id="torn" value="&lt;b&gt;site3 torn down&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F2F4F7;strokeColor=#B8C0CC;" vertex="1" parent="1"><mxGeometry x="60" y="290" width="180" height="70" as="geometry" /></mxCell>
+        <mxCell id="boot" value="&lt;b&gt;71-gitdr-bootstrap.sh&lt;/b&gt;&lt;br&gt;helm install ArgoCD (same canonical path as normal install,&lt;br&gt;--values from Git) &#8594; decrypt residue with age key &#8594;&lt;br&gt;kubectl apply &#8594; rebuild cluster-target secrets from kubeconfigs &#8594;&lt;br&gt;root app syncs the world" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;" vertex="1" parent="1"><mxGeometry x="300" y="260" width="560" height="130" as="geometry" /></mxCell>
+        <mxCell id="e-clone" value="git clone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8A94A6;" edge="1" parent="1" source="git" target="boot"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-rebuild" value="rebuild target" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#8A94A6;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="torn" target="boot"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="res" value="&lt;b&gt;site3 ACTIVE in 42 s to 11/11 Synced&lt;/b&gt; (from nothing) [measured T4]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F6EC;strokeColor=#8BCB9F;" vertex="1" parent="1"><mxGeometry x="300" y="460" width="560" height="60" as="geometry" /></mxCell>
+        <mxCell id="e-up" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8BCB9F;" edge="1" parent="1" source="boot" target="res"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
