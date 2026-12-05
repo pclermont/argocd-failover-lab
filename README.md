@@ -23,9 +23,9 @@ conclusions and every number live in the docs below.
 
 | | Mechanism | Git anchor | Write-up |
 |---|---|---|---|
-| **v1** | Manual export → age-encrypt → MinIO, restore by hand | tag `v1` (`8f0470e`) | `results.md`, `evidence/` |
-| **v2** | Velero with one shared MinIO bucket, storage-sync adoption | tag `v2` (`ad543bc`) | `evidence-v2/` |
-| **v3** | Git-native: repo is the backup; DR = `71-gitdr-bootstrap.sh` + age-sealed residue bundle | tag `v3` (`aa7c858`), branch `v3-gitdr` | `V3-GIT-DR.md`, `evidence-v3/` |
+| **v1** | Manual export → age-encrypt → MinIO, restore by hand | tag `v1` (`4a02023`) | `results.md`, `evidence/` |
+| **v2** | Velero with one shared MinIO bucket, storage-sync adoption | tag `v2` (`b338f1c`) | `evidence-v2/` |
+| **v3** | Git-native: repo is the backup; DR = `71-gitdr-bootstrap.sh` + age-sealed residue bundle | tag `v3` (`079d540`), branch `v3-gitdr` | `V3-GIT-DR.md`, `evidence-v3/` |
 
 All three campaign tags are annotated and sit on one linear history line —
 `git diff v1 v2`, `git diff v2 v3` compare architectures directly.

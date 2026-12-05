@@ -8,7 +8,7 @@ architectures on the same lab scenarios.
 | | v1 (frozen) | v2 (current work) |
 |---|---|---|
 | Directory | `~/argocd-failover-lab-v1` (git worktree, detached at tag `v1`) | `~/argocd-failover-lab` (branch `main`) |
-| Git anchor | tag `v1`, commit `8f0470e` | new commits / tag `v2` when done |
+| Git anchor | tag `v1`, commit `4a02023` | new commits / tag `v2` when done |
 | Results | `~/argocd-failover-lab-v1/results.md` | `results.md` |
 | Evidence | `~/argocd-failover-lab-v1/evidence/` (T1–T4, T8, baselines) | `evidence/` |
 

@@ -42,9 +42,11 @@ containers: gitea, minio, vault, via docker-compose) → `20-coredns` →
 - **Helm repos self-register**: `30-install-argocd.sh` and
   `62-velero-install.sh` run `helm repo add` when the repo is missing, so a
   clone with an empty helm cache works.
-- **Terraform is pinned**: `.terraform.lock.hcl` (with hashes) and even the
-  provider binaries under `lab/terraform/.terraform/` are tracked, so no
-  registry is needed at init.
+- **Terraform is pinned**: `.terraform.lock.hcl` (with hashes) is tracked.
+  The provider binaries are **not** in Git (GitHub's 100 MB per-file limit;
+  the argocd provider is ~129 MB) — run `lab/terraform/fetch-provider.sh`
+  once on a fresh clone to pull them from the `lab-deps` GitHub Release,
+  then `terraform init` works offline from the restored cache.
 - **Pinned images**: kind node `v1.31.4`, gitea, vault `1.17.2`, minio
   (digest-pinned) compose files under `lab/infra/`.
 - **Secrets regenerate**: `lab/state/` is gitignored and rebuilt by
