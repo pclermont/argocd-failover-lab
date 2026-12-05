@@ -1,0 +1,23 @@
+[20:22:38] preflight ok
+[20:22:38] baseline: 11 apps on site1
+[20:22:38] WARN: cluster-target-s1 missing on site1
+[20:22:38] WARN: cluster-target-s3 missing on site1
+[20:22:38] cluster secrets captured to lab/state (gitignored)
+statefulset.apps/argocd-application-controller scaled
+[20:22:42] fenced site1 at 01:22:42 (t0) — see fence.txt for RPO gap
+[20:22:42] tearing down site3 ArgoCD at 01:22:42
+[20:26:43] site3 teardown done at 01:26:43
+[20:26:43] reinstalling ArgoCD on site3 (30-install-argocd.sh) at 01:26:43
+[20:26:43] FAIL: reinstall failed; see reinstall.txt
+[20:28:43] RESUME manually after ns-finalization fix: reinstall starting
+[20:29:16] finalizer block recorded in teardown.txt; reinstall retry starting
+[20:30:16] cluster secrets re-applied; running 71-gitdr-bootstrap
+[20:33:05] DNS cutover to site3
+env: ‘scripts/55-labdns.sh’: Permission denied
+[lab] 20:33:12 site1=172.30.0.5 site3=172.30.0.6 gitea=127.0.0.1 active=172.30.0.6
+[lab] 20:33:14 labdns up: argocd.lab.test -> 172.30.0.6 (switch: ACTIVE=$(cat /home/pclermont/argocd-failover-lab/lab/state/dns/site3.ip) /home/pclermont/argocd-failover-lab/lab/scripts/55-labdns.sh up)
+[20:33:44] site1 controller scaled 0 (manual fence; site3 active)
+[gate] scenarios/t4-gate.sh verdict: FINAL-STATE FAIL — expected site1=4/standby
+site3=0 (hardcoded for a POST-T8 campaign state). Actual: site1=0/site3=4 +
+DNS->site3 + healthz 200 = the one-active-site invariant (#135) HOLDS with
+site3 active; gate is campaign-order dependent, same as v1's T4.

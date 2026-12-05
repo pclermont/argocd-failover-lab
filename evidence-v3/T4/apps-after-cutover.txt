@@ -1,0 +1,12 @@
+=== Apps on site3 at cutover: 2026-12-05T01:33:24Z
+app-hook Synced Healthy 
+app-manual Synced Healthy 
+cluster-target-s1-podinfo Synced Healthy 
+cluster-target-s3-podinfo Synced Healthy 
+fb-marker Synced Healthy 
+fb-marker2 Synced Degraded 
+labset-labels-cluster-target-s1 Synced Healthy 
+labset-labels-cluster-target-s3 Synced Healthy 
+labset-unsafe-cluster-target-s1 Synced Healthy 
+labset-unsafe-cluster-target-s3 Synced Healthy 
+tf-podinfo Synced Healthy 

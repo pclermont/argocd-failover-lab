@@ -1,0 +1,4 @@
+fence epoch: 2026-12-05T01:22:42Z  (t0=1796433758)
+site1 controllers ready now: 
+RPO demo: newest residue commit vs fence:
+evidence-v3/T4/run-t4v3.sh: line 69: T0 -  : syntax error: operand expected (error token is "-  ")

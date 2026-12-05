@@ -1,0 +1,45 @@
+[lab] 20:28:43 Installing Argo CD on site3 (argocd-site3.lab.dev)
+Warning: Detected changes to resource argocd which is currently being deleted.
+Error from server (Forbidden): error when creating "STDIN": secrets "lab-ca" is forbidden: unable to create new content in namespace argocd because it is being terminated
+[lab] 20:29:16 Installing Argo CD on site3 (argocd-site3.lab.dev)
+
+After reaching the UI the first time you cannot login with username and password since you've disabled it. You should enable admin back or configure Dex via `configs.cm.dex.config` or OIDC via `configs.cm.oidc.config`.
+service/argocd-server patched
+[lab] 20:30:10 site1 pods:
+  NAME STATUS
+  argocd-applicationset-controller-8476fd9556-xm9jk Running
+  argocd-backup-29936715-7pcjl Error
+  argocd-backup-29936715-j26k8 Error
+  argocd-backup-29936715-jq6zx Error
+  argocd-backup-29936715-pcr2z Error
+  argocd-backup-29936715-rm856 Error
+  argocd-backup-29940055-dpjjc Completed
+  argocd-backup-29940055-mqjwc Completed
+  argocd-backup-29940180-2k5sp Completed
+  argocd-backup-29940185-27q97 Completed
+  argocd-backup-29940190-9xjjh Completed
+  argocd-backup-29940565-f5ht9 Completed
+  argocd-backup-29940570-4rfhg Completed
+  argocd-dex-server-6d764555ff-vq8mw Running
+  argocd-redis-6b79777577-vbrsn Running
+  argocd-repo-server-764d4cb489-j4dqw Running
+  argocd-server-6c96d75497-t8j6m Running
+  argocd-server-6c96d75497-w6v28 Running
+  backup-now2-4546d Error
+  backup-now2-ggf4j Error
+  backup-now2-l7nmx Error
+  backup-now2-p8gqp Error
+  backup-now2-qtp6r Error
+[lab] 20:30:10 site3 pods:
+  NAME STATUS
+  argocd-application-controller-0 Running
+  argocd-application-controller-1 Running
+  argocd-application-controller-2 Running
+  argocd-application-controller-3 Running
+  argocd-applicationset-controller-8476fd9556-pw9cl Running
+  argocd-dex-server-6d764555ff-rnc52 Running
+  argocd-redis-6b79777577-4rqfw Running
+  argocd-redis-secret-init-cdn2t Completed
+  argocd-repo-server-5b446d4b87-qvxxm Running
+  argocd-server-9b476b856-dwsbd Running
+  argocd-server-9b476b856-tjdck Running

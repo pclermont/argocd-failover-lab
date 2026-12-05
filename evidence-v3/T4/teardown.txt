@@ -1,0 +1,11 @@
+These resources were kept due to the resource policy:
+[CustomResourceDefinition] applications.argoproj.io
+[CustomResourceDefinition] applicationsets.argoproj.io
+[CustomResourceDefinition] appprojects.argoproj.io
+
+release "argocd" uninstalled
+namespace "argocd" deleted
+error: timed out waiting for the condition on namespaces/argocd
+namespace gone: argocd   Terminating   3d7h
+=== finalizer block: 4 T3-era apps needed finalizer patch ===
+No resources found in argocd namespace.

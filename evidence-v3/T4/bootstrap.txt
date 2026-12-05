@@ -1,0 +1,29 @@
+[lab] 20:31:00 residue decrypted (34964 bytes)
+appproject.argoproj.io/default configured
+appproject.argoproj.io/lab created
+appproject.argoproj.io/tf-managed created
+appproject.argoproj.io/default unchanged
+appproject.argoproj.io/lab unchanged
+appproject.argoproj.io/tf-managed unchanged
+[lab] 20:31:02 residue applied at 2s
+[lab] 20:31:02 apps: 8/11 Synced (t=2s)
+[lab] 20:31:07 apps: 8/11 Synced (t=7s)
+[lab] 20:31:12 apps: 9/11 Synced (t=12s)
+[lab] 20:31:17 apps: 10/11 Synced (t=17s)
+[lab] 20:31:22 apps: 10/11 Synced (t=22s)
+[lab] 20:31:27 apps: 10/11 Synced (t=27s)
+[lab] 20:31:32 apps: 10/11 Synced (t=32s)
+[lab] 20:31:37 apps: 10/11 Synced (t=37s)
+[lab] 20:31:42 apps: 11/11 Synced (t=42s)
+[lab] 20:31:42 RTO-v3 (bootstrap start -> all Synced): 42s  [11/11]
+app-hook                          Synced   Healthy
+app-manual                        Synced   Healthy
+cluster-target-s1-podinfo         Synced   Healthy
+cluster-target-s3-podinfo         Synced   Healthy
+fb-marker                         Synced   Healthy
+fb-marker2                        Synced   Degraded
+labset-labels-cluster-target-s1   Synced   Healthy
+labset-labels-cluster-target-s3   Synced   Healthy
+labset-unsafe-cluster-target-s1   Synced   Healthy
+labset-unsafe-cluster-target-s3   Synced   Healthy
+tf-podinfo                        Synced   Healthy

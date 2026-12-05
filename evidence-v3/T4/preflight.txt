@@ -1,0 +1,6 @@
+=== preflight 01:22:37 ===
+-- controllers (want site1 active=4, site3 fenced=0):
+site1 4/4
+site3 /0
+-- residue commit in Git:
+ls: cannot access 'lab/state/residue/': No such file or directory
