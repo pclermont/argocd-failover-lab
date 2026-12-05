@@ -1,0 +1,21 @@
+== kind-target-s1
+fb-marker-v2-65c68fb7b4-h8rrf restarts=0 started=2026-12-04T19:09:51Z
+fb-marker-v2-65c68fb7b4-phcwv restarts=0 started=2026-12-04T19:09:51Z
+lab-echo-584bc44949-6vxqn restarts=0 started=2026-12-02T09:07:39Z
+lab-echo-584bc44949-92px6 restarts=0 started=2026-12-02T09:07:40Z
+lab-echo-584bc44949-rrpbg restarts=0 started=2026-12-02T09:07:38Z
+lab-manual-57d575fb48-jxrzw restarts=0 started=2026-12-02T08:49:34Z
+lab-manual-57d575fb48-zbc7k restarts=0 started=2026-12-02T08:49:34Z
+lab-unsafe-85df4bc6d8-2vghk restarts=0 started=2026-12-02T08:50:28Z
+lab-unsafe-85df4bc6d8-ff92j restarts=0 started=2026-12-02T08:50:28Z
+== kind-target-s3
+fb-marker-v2-65c68fb7b4-sg7q9 restarts=0 started=2026-12-05T01:11:27Z
+fb-marker-v2-65c68fb7b4-z8wjs restarts=0 started=2026-12-05T01:11:27Z
+fb-marker2-d64c9f479-w8bgn restarts=0 started=2026-12-05T01:10:50Z
+lab-echo-584bc44949-brvlq restarts=0 started=2026-12-02T09:07:46Z
+lab-echo-584bc44949-ct4ft restarts=0 started=2026-12-02T09:07:47Z
+lab-echo-584bc44949-gv9mb restarts=0 started=2026-12-02T09:07:44Z
+lab-manual-57d575fb48-nm6zh restarts=0 started=2026-12-05T01:11:21Z
+lab-manual-57d575fb48-vjk97 restarts=0 started=2026-12-05T01:11:21Z
+lab-unsafe-85df4bc6d8-6xg2m restarts=0 started=2026-12-02T08:50:28Z
+lab-unsafe-85df4bc6d8-g96h2 restarts=0 started=2026-12-02T08:50:28Z

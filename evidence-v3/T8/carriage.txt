@@ -1,0 +1,12 @@
+== carriage: Git marker (expect value failback-carriage, on target-s3)
+{"staged-by":"site3-active-window","t8v3":"failback-carriage"}
+== loss demo: cluster-only CM on site3 (exists) vs site1 (expect NotFound)
+t8v3-driftlost   1     14m
+Error from server (NotFound): configmaps "t8v3-driftlost" not found
+02:09:00 healthz=200
+02:09:12 healthz=200
+02:10:16 healthz=200
+DNS line: 
+controllers ready: site1=4 site3=0
+healthz via lab.test: 200
+T4 GATE FINAL-STATE PASS

@@ -68,9 +68,57 @@ drift was in the residue bundle, not in Git (see drift demo below).
    application returns non-zero (AppProject race guard) — idempotent, but
    the double apply looks alarming in the log.
 
+## T8-v3 — failback with DR-window carriage, 2026-12-04/05
+
+Setup: site3 active (4/4, DNS 172.30.0.6), site1 fenced (0). Failback =
+fence site3 → apply site3's residue bundle into site1 → unfence site1
+(4) → DNS→site1. No backup, no copy, no restore step — the v3 difference
+at failback time. Raw: T8/fence.txt, T8/bootstrap.log, T8/carriage.txt,
+T8/apps-final.txt.
+
+Timeline (UTC; fence/unfence via `date -u`):
+
+| event | time | note |
+|---|---|---|
+| RPO anchor: marker commit `049cab68` | 01:52:31 | Git change made while site3 active |
+| fence site3 (controller→0) = **T0** | 01:55:17 | target-s3 steady 9/10 Running throughout (#189) |
+| cluster-only drift staged (in window) | ~01:56 | CM `t8v3-driftlost` on site3 only |
+| residue bundle for site3 exported | 01:39 | `70-gitdr-export-residue.sh site3` (#185), pre-fence |
+| unseal + apply residue into site1 | 02:01:09 | **2 s**; app poll then held at 8/11 — correct, controller was still fenced |
+| unfence site1 (controller→4) = **T1** | 02:02:17 | shard rollouts staggered, last Ready 02:03:05 (**48 s**) |
+| 11/11 apps Synced (fb-marker2 Degraded by design) | ≤02:08:08 | confirmation delayed by broken poll, not by ArgoCD |
+| DNS→site1 172.30.0.5 | 02:10:00 | healthz 200 at 02:10:16 (**16 s**) |
+| `t4-gate.sh` | 02:10 | **PASS** (site1=4, site3=0, healthz 200) |
+
+Measured RPO (commit→fence, #178): **2m46s**; mechanism stays
+seconds-granular — the marker was 3 min into its life at fence.
+
+Carriage result (the T8 question): **Git-sourced changes carry** —
+`t8v3-window` ConfigMap verified live post-failback with correct value,
+on target-s3, no manual action. **Cluster-only changes are lost** —
+`t8v3-driftlost` exists on site3, `NotFound` on site1, exactly as the v3
+residue-scope rule predicts (#188): it was created after the residue
+export and no export ran inside the window. This is the drift demo with
+live fire: v3's carriage guarantee is "whatever was committed (or
+re-exported) before the fence".
+
+Timings vs v1/v2: fence→ready-to-unfence ≈ 2 s of work (no backup/
+restore steps at all); unfence→controller Ready 48 s; DNS 16 s. The
+7 min fence→unfence wall was operator time (broken one-off poll), not
+mechanism. Pod restarts on targets: 0.
+
+Defects this run (tooling, not architecture): one-off unfence poll had a
+bad jq selector (confirm delayed ~5 min); `55-labdns.sh` is mode 644 so
+`sudo ACTIVE=… path/script.sh` fails twice over — sudo strips the env
+assignment *and* cannot exec a non-executable file — working form is
+`sudo ACTIVE=$(cat lab/state/dns/<site>.ip) bash lab/scripts/55-labdns.sh up`;
+`71-gitdr-bootstrap.sh` has no unfence step, so on a fenced-but-installed
+target (failback) its app-sync poll stalls at 8/11 by design — residue
+must be applied first, then unfence, then re-poll (my run killed the poll
+instead of re-polling; final 11/11 confirmed manually at 02:08:08).
+
 ## State at end of run
 
-site3 = active (4-replica controller, DNS 172.30.0.6, healthz 200);
-site1 = ArgoCD present but controller fenced (0 replicas). Rebuilt to
-pre-cutover orientation: scale site1 controller→4, DNS→site1, delete
-site3 ArgoCD if re-running the v2 warm-standby scenarios.
+site1 = active (controller 4/4, DNS 172.30.0.5, healthz 200, gate PASS);
+site3 = fenced (controller 0, ArgoCD still installed). T3-v3 split-brain
+doc remains pending.

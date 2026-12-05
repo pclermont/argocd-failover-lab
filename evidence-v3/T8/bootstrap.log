@@ -1,0 +1,14 @@
+[lab] 21:01:09 residue decrypted (32058 bytes)
+appproject.argoproj.io/default configured
+appproject.argoproj.io/lab unchanged
+appproject.argoproj.io/tf-managed configured
+appproject.argoproj.io/default unchanged
+appproject.argoproj.io/lab unchanged
+appproject.argoproj.io/tf-managed unchanged
+[lab] 21:01:11 residue applied at 2s
+[lab] 21:01:11 apps: 8/11 Synced (t=2s)
+[lab] 21:01:16 apps: 8/11 Synced (t=7s)
+[lab] 21:01:21 apps: 8/11 Synced (t=12s)
+[lab] 21:01:26 apps: 8/11 Synced (t=17s)
+[lab] 21:01:31 apps: 8/11 Synced (t=22s)
+Terminated
